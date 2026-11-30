@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MUZIKI.COM - MP3 + Lyrics + Dark/Light</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transition:0.3s}
+.sidebar{width:250px;background:#071322;padding:20px;overflow:auto;transition:0.3s}
+.sidebar h2{color:#FF0000}.sidebar small{color:#b3b3b3}
+.sidebar p{padding:11px 0;color:#b3b3b3;cursor:pointer}.sidebar p:hover{color:#fff}
+.main{flex:1;background:linear-gradient(#0A1E33,#000);padding:20px;overflow:auto;padding-bottom:300px;transition:0.3s}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.top input{padding:12px 15px;border-radius:20px;border:none;flex:1;min-width:200px;outline:none;background:#1E2A3A;color:#fff}
+.btn{background:#FF0000;color:#fff;padding:11px 16px;border-radius:20px;border:none;font-weight:bold;cursor:pointer}
+.btn2{background:transparent;color:#fff;padding:11px 14px;border-radius:20px;border:1px solid #FF0000;cursor:pointer}
+.trending-banner{background:linear-gradient(90deg,#FF0000,#FF6B00);padding:16px;border-radius:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.card{background:#16233A;padding:12px;border-radius:12px;cursor:pointer;position:relative;transition:0.3s}
+.card:hover{background:#22344F}.card img{width:100%;border-radius:8px;height:110px;object-fit:cover}
+.card h3{margin:8px 0 4px;font-size:14px}.card p{color:#b3b3b3;font-size:13px}
+.card .card-btns{display:flex;gap:6px;margin-top:8px}
+.card .card-btns button{flex:1;padding:7px;border:none;border-radius:20px;font-weight:bold;cursor:pointer;font-size:12px}
+.play-btn{background:#FF0000;color:#fff}.lyrics-btn{background:#FFD93D;color:#000}
+.rank-badge{position:absolute;top:18px;left:18px;background:#FF0000;color:#fff;padding:4px 9px;border-radius:10px;font-weight:bold;font-size:13px}
+.player{position:fixed;bottom:0;left:0;right:0;background:#071322;border-top:1px solid #333;padding:10px 15px;z-index:10;transition:0.3s}
+.player-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.player-left{display:flex;gap:12px;align-items:center}
+.player-left img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+.player button{background:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:16px;cursor:pointer}
+.player button.play{background:#FF0000;color:#fff}
+#ytPlayer{width:100%;height:210px;border-radius:10px;margin-top:10px}
+.notif{position:fixed;top:15px;right:15px;background:#FF0000;color:#fff;padding:12px 16px;border-radius:12px;font-weight:bold;z-index:200;display:none;max-width:320px}
+.badge{background:#00C2FF;color:#000;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:bold}
+body.mp3-only #ytPlayer{height:0 !important;opacity:0;pointer-events:none;margin:0;padding:0;border:none}
+body.mp3-only .player-left img{width:70px;height:70px;border-radius:50%;animation:spin 6s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.mp3-badge{background:#00FF88;color:#000;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.lyrics-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:300;display:none;justify-content:center;align-items:center;padding:15px}
+.lyrics-box{background:#0A1E33;width:100%;max-width:550px;max-height:85vh;overflow:auto;border-radius:16px;padding:20px;border:1px solid #333}
+.lyrics-box pre{white-space:pre-wrap;font-family:Arial;line-height:1.7;font-size:15px;margin-top:12px;color:#eee}
+.search-suggest{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.search-suggest button{background:#16233A;color:#fff;border:1px solid #333;padding:7px 12px;border-radius:20px;cursor:pointer;font-size:12px}
+
+/* ===== #3 LIGHT MODE - NEW ===== */
+body.light{background:#f2f2f2;color:#111}
+body.light .sidebar{background:#fff;color:#111;border-right:1px solid #ddd}
+body.light .sidebar p{color:#555}
+body.light .sidebar p:hover{color:#FF0000}
+body.light .sidebar small{color:#777}
+body.light .main{background:#f2f2f2;color:#111}
+body.light .top input{background:#fff;color:#111;border:1px solid #ddd;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+body.light .btn2{color:#111;border-color:#FF0000}
+body.light .card{background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+body.light .card:hover{background:#ffe8e8}
+body.light .card p{color:#666}
+body.light .player{background:#fff;color:#111;border-top:1px solid #ddd}
+body.light .player-left span{color:#666 !important}
+body.light .search-suggest button{background:#fff;color:#111;border-color:#ddd}
+body.light .lyrics-box{background:#fff;color:#111}
+body.light .lyrics-box pre{color:#222}
+body.light .lyrics-modal{background:rgba(0,0,0,0.5)}
+body.light .comment-box, body.light .lyrics-search-box{background:#fff !important;color:#111}
+body.light .comment-box input, body.light .lyrics-search-box input{background:#f2f2f2 !important;color:#111 !important}
+body.light .comment-box p{color:#333}
+@media(max-width:700px){.sidebar{display:none}}
+</style>
+</head>
+<body>
+
+<div id="notif" class="notif"></div>
+
+<div id="lyricsModal" class="lyrics-modal" onclick="if(event.target==this) closeLyrics()">
+  <div class="lyrics-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🎤 Lyrics</h2>
+      <button class="btn" onclick="closeLyrics()" style="padding:8px 14px">✕ Close</button>
+    </div>
+    <h3 id="lyricsTitle" style="margin-top:10px;color:#FF0000">-</h3>
+    <p id="lyricsArtist" style="color:#888">-</p>
+    <pre id="lyricsText">Loading lyrics...</pre>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="closeLyrics()">Close Lyrics</button>
+  </div>
+</div>
+
+<div class="sidebar">
+  <h2>MUZIKI.COM ▶️</h2><small>MP3 + Lyrics • Uganda 🇺🇬</small>
+  <p onclick="loadTrendingUganda()">🇺🇬 Trending Uganda</p>
+  <p onclick="loadTrendingUganda('music')">🎵 Trending Music UG</p>
+  <p onclick="loadTrendingUganda('gospel')">🙏 Trending Gospel UG</p>
+  <p onclick="loadTrendingUganda('amapiano')">🎹 Trending Amapiano UG</p>
+  <p onclick="showAll()">🏠 My Songs</p>
+  <p onclick="showLiked()">❤️ Liked (<span id="likeCount">0</span>)</p>
+  <hr style="border:1px solid #333;margin:15px 0">
+  <p>API Status: <span class="badge">ACTIVE ✅</span></p>
+  <p>Mode: <span class="mp3-badge">🎧 MP3 ONLY ON</span></p>
+  <p>Theme: <span id="themeLabel" class="badge" style="background:#FFD93D">🌙 DARK</span></p>
+  <button class="btn2" style="width:100%;margin-top:8px" onclick="toggleTheme()" id="themeBtnSidebar">☀️ Light Mode</button>
+  <button class="btn2" style="width:100%;margin-top:8px" onclick="refreshTrending()">🔄 Refresh Trending</button>
+</div>
+
+<div class="main">
+  <div class="top">
+    <input id="searchInput" placeholder="🔍 Search song OR artist for MP3 + Lyrics... e.g. Azawi - Quinamino" onkeydown="if(event.key==='Enter') youtubeSearch()">
+    <button class="btn" onclick="youtubeSearch()">🔍 Search</button>
+    <button class="btn2" onclick="searchLyricsFromInput()">🎤 Lyrics</button>
+    <button class="btn2" onclick="toggleTheme()" id="themeBtnTop">🌙 Dark / ☀️ Light</button>
+    <button class="btn2" onclick="loadTrendingUganda()">🇺🇬 Trending UG</button>
+  </div>
+  <div class="search-suggest">
+    <button onclick="quickSearch('Eddy Kenzo')">Eddy Kenzo</button>
+    <button onclick="quickSearch('Azawi')">Azawi</button>
+    <button onclick="quickSearch('Fik Fameica')">Fik Fameica</button>
+    <button onclick="quickSearch('Sheebah')">Sheebah</button>
+    <button onclick="quickSearch('Bebe Cool')">Bebe Cool</button>
+    <button onclick="quickSearch('Rema Namakula')">Rema</button>
+    <button onclick="quickSearch('Joshua Baraka Nana')">Joshua Baraka</button>
+    <button onclick="quickSearch('Amapiano Uganda')">Amapiano UG</button>
+  </div>
+
+  <div class="trending-banner">
+    <div><b style="font-size:18px">🇺🇬 TRENDING IN UGANDA • MP3 + LYRICS</b><br><span style="font-size:13px" id="trendingInfo">Loading...</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" style="background:#000" onclick="toggleMp3Mode()" id="mp3Btn">🎧 MP3 Only: ON</button>
+      <button class="btn" style="background:#fff;color:#000" onclick="play(0)">▶ Play #1</button>
+    </div>
+  </div>
+
+  <h2 id="pageTitle">🇺🇬 Trending in Uganda - MP3 + Lyrics</h2>
+  <p id="searchStatus" style="color:#FF0000;margin:8px 0">⏳ Auto-loading Trending Uganda...</p>
+  <div class="grid" id="songs" style="margin-top:12px"></div>
+
+  <div class="lyrics-search-box" style="background:#16233A;padding:15px;border-radius:12px;margin-top:20px">
+    <h3>🎤 Quick Lyrics Search</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="lyricsArtistInput" style="flex:1;min-width:140px;padding:11px;border-radius:10px;border:none;background:#071322;color:#fff" placeholder="Artist e.g. Azawi">
+      <input id="lyricsSongInput" style="flex:1;min-width:140px;padding:11px;border-radius:10px;border:none;background:#071322;color:#fff" placeholder="Song e.g. Quinamino">
+      <button class="btn" onclick="searchLyricsManual()">Get Lyrics 🎤</button>
+    </div>
+    <p style="font-size:12px;color:#888;margin-top:6px">Tip: Tap 🌙 / ☀️ to change theme — it saves automatically!</p>
+  </div>
+
+  <div class="comment-box" style="background:#16233A;padding:15px;border-radius:12px;margin-top:14px">
+    <h3>💬 Comments</h3>
+    <input id="commentInput" style="width:100%;padding:11px;border-radius:10px;border:none;background:#071322;color:#fff;margin:8px 0" placeholder="What do you think about trending #1?" onkeydown="if(event.key==='Enter') addComment()">
+    <button class="btn" onclick="addComment()">Post Comment</button>
+    <div id="commentList" style="margin-top:10px"><p><b>Ava:</b> Uganda trending is 🔥🔥</p></div>
+  </div>
+</div>
+
+<div class="player">
+  <div class="player-top">
+    <div class="player-left">
+      <img id="nowThumb" src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg">
+      <div><b id="nowTitle">Loading Trending Uganda...</b><br><span id="nowArtist" style="color:#b3b3b3;font-size:13px">MUZIKI.COM • MP3 Only</span><br><span style="color:#00FF88;font-size:12px">🎧 MP3 + 🎤 LYRICS + ☀️ THEME</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button onclick="prev()">⏮</button>
+      <button onclick="togglePlay()" id="playBtn" class="play">▶</button>
+      <button onclick="next()">⏭</button>
+      <button onclick="likeCurrent()" style="background:transparent;color:#fff;font-size:20px">♡</button>
+      <button onclick="showLyricsForCurrent()" style="background:#FFD93D;color:#000;width:auto;padding:0 14px;border-radius:20px;font-size:13px;font-weight:bold">🎤 Lyrics</button>
+      <button onclick="toggleTheme()" id="themeBtnPlayer" style="background:#fff;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:16px">🌙</button>
+      <button onclick="toggleMp3Mode()" id="mp3Btn2" style="background:#00FF88;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px">MP3 ON</button>
+      <button onclick="openYouTube()" style="background:#FF0000;color:#fff;width:auto;padding:0 12px;border-radius:20px;font-size:13px">YouTube ▶️</button>
+    </div>
+  </div>
+  <div id="ytPlayer"></div>
+</div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+let API_KEY = localStorage.getItem('muziki_yt_key') || 'AIzaSyBiUkf64lYgZXWdkjI8KJnyn_h_bdCaU5E';
+let tracks=[
+  {title:"Trending Uganda - Loading...", artist:"MUZIKI.COM", genre:"Uganda", yt:"dQw4w9WgXcQ", plays:0, thumb:""},
+  {title:"Love Again", artist:"Ava", genre:"Afrobeats", yt:"kXYiU_JCYtU", plays:9800, thumb:""},
+  {title:"Midnight Vibes", artist:"Cold Boy", genre:"Amapiano", yt:"09R8_2nJtjg", plays:8500, thumb:""},
+  {title:"Gospel Praise UG", artist:"Nina", genre:"Gospel", yt:"JGwWNGJdvx8", plays:7600, thumb:""},
+  {title:"Street Anthem UG", artist:"Killa", genre:"Hip Hop", yt:"OPf0YbXqDm0", plays:7200, thumb:""},
+  {title:"Dance Tonight UG", artist:"Melo", genre:"Afrobeats", yt:"fJ9rUzIMcZQ", plays:6900, thumb:""},
+];
+let fallbackUG=["Eddy Kenzo - Sitya Loss","Azawi - Quinamino","Fik Fameica - Buligita","Sheebah - Nkwatako","Bebe Cool - Love You Everyday","Rema - Sili Muyembe","Spice Diana - Siri","Pallaso - Nalonda","King Saha - Zakayo","Joshua Baraka - Nana"];
+let liked=new Set(), i=0, player=null, isPlaying=false, currentList=tracks, trendingLoaded=false;
+let mp3Only = true;
+document.body.classList.add('mp3-only');
+
+// ===== #3 THEME - NEW =====
+let currentTheme = localStorage.getItem('muziki_theme') || 'dark';
+function applyTheme(){
+  if(currentTheme === 'light'){
+    document.body.classList.add('light');
+    document.getElementById('themeLabel').innerText = '☀️ LIGHT';
+    document.getElementById('themeLabel').style.background = '#fff';
+    document.getElementById('themeBtnSidebar').innerText = '🌙 Dark Mode';
+    document.getElementById('themeBtnTop').innerText = '🌙 Dark Mode';
+    document.getElementById('themeBtnPlayer').innerText = '☀️';
+  } else {
+    document.body.classList.remove('light');
+    document.getElementById('themeLabel').innerText = '🌙 DARK';
+    document.getElementById('themeLabel').style.background = '#FFD93D';
+    document.getElementById('themeBtnSidebar').innerText = '☀️ Light Mode';
+    document.getElementById('themeBtnTop').innerText = '☀️ Light Mode';
+    document.getElementById('themeBtnPlayer').innerText = '🌙';
+  }
+}
+function toggleTheme(){
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('muziki_theme', currentTheme);
+  applyTheme();
+  showToast(currentTheme === 'light' ? '☀️ Light Mode ON - Easy on eyes in daytime' : '🌙 Dark Mode ON - Easy at night');
+}
+applyTheme();
+
+function thumb(t){return t.thumb || "https://i.ytimg.com/vi/"+t.yt+"/hqdefault.jpg"}
+function cleanTitle(t){return t.replace(/\(.*?\)/g,'').replace(/\[.*?\]/g,'').replace(/Official Video/gi,'').replace(/Official Audio/gi,'').replace(/Lyrics/gi,'').replace(/ft\.|feat\./gi,'').trim();}
+function render(list){
+  currentList=list;
+  document.getElementById('songs').innerHTML='';
+  list.forEach((t,idx)=>{
+    let globalIdx=tracks.indexOf(t); let heart=liked.has(globalIdx)?'❤️':'♡';
+    let rank = `<div class="rank-badge">#${idx+1}</div>`;
+    document.getElementById('songs').innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p>🎤 ${t.artist}</p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button></div></div>`;
+  });
+  document.getElementById('likeCount').innerText=liked.size;
+}
+render(tracks);
+
+function openLyrics(){document.getElementById('lyricsModal').style.display='flex'}
+function closeLyrics(){document.getElementById('lyricsModal').style.display='none'}
+async function fetchLyrics(artist, title){
+  document.getElementById('lyricsTitle').innerText = cleanTitle(title);
+  document.getElementById('lyricsArtist').innerText = artist;
+  document.getElementById('lyricsText').innerText = '⏳ Searching lyrics for '+artist+' - '+title+'...';
+  openLyrics();
+  try{
+    let cleanArtist = artist.replace(/VEVO/gi,'').replace(/- Topic/gi,'').trim();
+    let cleanSong = cleanTitle(title).split('-').pop().trim();
+    let res = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(cleanArtist)}/${encodeURIComponent(cleanSong)}`);
+    let data = await res.json();
+    if(data.lyrics && data.lyrics.length > 20){ document.getElementById('lyricsText').innerText = data.lyrics; return; }
+    let res2 = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(cleanArtist)}/${encodeURIComponent(cleanTitle(title))}`);
+    let data2 = await res2.json();
+    if(data2.lyrics && data2.lyrics.length > 20){ document.getElementById('lyricsText').innerText = data2.lyrics; return; }
+    document.getElementById('lyricsText').innerText = '😔 Sorry, lyrics not found for "'+cleanArtist+' - '+cleanSong+'".\n\nSome Ugandan songs are not in the free lyrics database yet.';
+  }catch(e){ document.getElementById('lyricsText').innerText = '❌ Lyrics error: '+e.message; }
+}
+function showLyricsFor(idx){ let t = tracks[idx]; fetchLyrics(t.artist, t.title); }
+function showLyricsForCurrent(){ let t = tracks[i]; fetchLyrics(t.artist, t.title); }
+function searchLyricsManual(){
+  let artist = document.getElementById('lyricsArtistInput').value.trim();
+  let song = document.getElementById('lyricsSongInput').value.trim();
+  if(!artist || !song){showToast('❌ Type Artist + Song for lyrics'); return}
+  fetchLyrics(artist, song);
+}
+function searchLyricsFromInput(){
+  let q = document.getElementById('searchInput').value.trim();
+  if(!q){showToast('❌ Type song to search lyrics'); return}
+  if(q.includes('-')){ let parts = q.split('-'); fetchLyrics(parts[0].trim(), parts[1].trim()); } else { fetchLyrics(q, q); }
+}
+function toggleMp3Mode(){
+  mp3Only = !mp3Only;
+  document.body.classList.toggle('mp3-only', mp3Only);
+  document.getElementById('mp3Btn').innerText = mp3Only ? '🎧 MP3 Only: ON' : '📺 Video: ON';
+  document.getElementById('mp3Btn2').innerText = mp3Only ? 'MP3 ON' : 'VIDEO ON';
+  showToast(mp3Only ? '🎧 MP3 Only Mode ON' : '📺 Video Mode ON');
+}
+async function loadTrendingUganda(mode='music'){
+  document.getElementById('pageTitle').innerText='🇺🇬 Trending in Uganda - MP3 + Lyrics';
+  document.getElementById('searchStatus').innerText='⏳ Loading Trending Uganda MP3...';
+  try{
+    let query = mode=='gospel' ? 'Gospel Uganda trending' : mode=='amapiano' ? 'Amapiano Uganda trending' : 'Trending music Uganda';
+    let url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&regionCode=UG&maxResults=24&order=viewCount&q=${encodeURIComponent(query)}&key=${API_KEY}`;
+    let res=await fetch(url); let data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    if(!data.items || !data.items.length) throw new Error('No trending found');
+    let ids=data.items.map(it=>it.id.videoId).join(',');
+    let statsRes=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${ids}&key=${API_KEY}`);
+    let statsData=await statsRes.json();
+    let viewsMap={}; (statsData.items||[]).forEach(v=>viewsMap[v.id]=parseInt(v.statistics.viewCount||0));
+    let results=data.items.map(item=>({
+      title: item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
+      artist: item.snippet.channelTitle,
+      genre:"Uganda MP3",
+      yt: item.id.videoId,
+      thumb: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url,
+      plays: viewsMap[item.id.videoId]||0
+    }));
+    results.sort((a,b)=>b.plays-a.plays);
+    results.forEach(r=>{ if(!tracks.find(t=>t.yt==r.yt)) tracks.push(r) });
+    document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' MP3 Songs • '+new Date().toLocaleTimeString();
+    document.getElementById('trendingInfo').innerText='MP3 + Lyrics • Live from YouTube Uganda • '+results.length+' songs • Updated: '+new Date().toLocaleTimeString();
+    render(results);
+    showToast('🇺🇬 MP3 + Lyrics Loaded! '+results.length+' songs');
+    document.getElementById('nowTitle').innerText='🇺🇬 #1 Trending: '+results[0].title;
+    document.getElementById('nowArtist').innerText=results[0].artist+' • Trending in Uganda';
+    document.getElementById('nowThumb').src=thumb(results[0]);
+  }catch(e){ document.getElementById('searchStatus').innerText='❌ '+e.message; showToast('Error: '+e.message); render(tracks); }
+}
+function refreshTrending(){loadTrendingUganda(); showToast('🔄 Refreshing...')}
+async function youtubeSearch(preset){
+  let q=preset || document.getElementById('searchInput').value.trim();
+  if(!q) return; document.getElementById('searchInput').value=q;
+  document.getElementById('searchStatus').innerText='🔍 Searching MP3 + Lyrics for "'+q+'" ...';
+  document.getElementById('pageTitle').innerText='🔍 MP3 Results for "'+q+'"';
+  try{
+    let url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&regionCode=UG&maxResults=20&q=${encodeURIComponent(q+' song')}&key=${API_KEY}`;
+    let res=await fetch(url); let data=await res.json(); if(data.error) throw new Error(data.error.message);
+    let results=data.items.map(item=>({title:item.snippet.title.replace(/&amp;/g,'&'),artist:item.snippet.channelTitle,genre:"MP3",yt:item.id.videoId,thumb:item.snippet.thumbnails.high?.url,plays:0}));
+    results.forEach(r=>{if(!tracks.find(t=>t.yt==r.yt)) tracks.push(r)});
+    document.getElementById('searchStatus').innerText='✅ Found '+results.length+' MP3 songs - Tap 🎤 Lyrics on any song'; render(results); showToast('✅ Found '+results.length+' songs!');
+  }catch(e){document.getElementById('searchStatus').innerText='❌ '+e.message}
+}
+function quickSearch(q){youtubeSearch(q)}
+function showAll(){document.getElementById('pageTitle').innerText='🏠 My Songs'; render(tracks)}
+function showLiked(){document.getElementById('pageTitle').innerText='❤️ Liked'; render(tracks.filter((t,ix)=>liked.has(ix)))}
+function onYouTubeIframeAPIReady(){player=new YT.Player('ytPlayer',{height:'210',width:'100%',videoId:tracks[0].yt,playerVars:{autoplay:0,controls:1},events:{onStateChange:onState}})}
+function onState(e){if(e.data==YT.PlayerState.ENDED) next(); if(e.data==YT.PlayerState.PLAYING){isPlaying=true; document.getElementById('playBtn').innerText='⏸'} if(e.data==YT.PlayerState.PAUSED){isPlaying=false; document.getElementById('playBtn').innerText='▶'}}
+function play(idx){i=idx; let t=tracks[i]; document.getElementById('nowTitle').innerText=t.title; document.getElementById('nowArtist').innerText=t.artist+' • MP3 Only'; document.getElementById('nowThumb').src=thumb(t); if(player){player.loadVideoById(t.yt); isPlaying=true; document.getElementById('playBtn').innerText='⏸'} else showToast('Player loading... tap again')}
+function togglePlay(){if(!player) return; if(isPlaying) player.pauseVideo(); else player.playVideo()}
+function next(){let cur=currentList.indexOf(tracks[i]); let n=cur+1; if(n>=currentList.length) n=0; play(tracks.indexOf(currentList[n]))}
+function prev(){let cur=currentList.indexOf(tracks[i]); let p=cur-1; if(p<0) p=currentList.length-1; play(tracks.indexOf(currentList[p]))}
+function likeCurrent(){liked.has(i)?liked.delete(i):liked.add(i); render(currentList)}
+function openYouTube(){window.open('https://www.youtube.com/watch?v='+tracks[i].yt,'_blank')}
+function addComment(){let v=document.getElementById('commentInput').value.trim(); if(!v) return; document.getElementById('commentList').innerHTML+=`<p><b>You:</b> ${v}</p>`; document.getElementById('commentInput').value=''; showToast('💬 Comment posted!')}
+function showToast(m){let n=document.getElementById('notif'); n.innerText=m; n.style.display='block'; setTimeout(()=>n.style.display='none',3500)}
+window.addEventListener('load', ()=>{ setTimeout(()=>{ loadTrendingUganda(); }, 800); });
+setInterval(()=>{ if(API_KEY) loadTrendingUganda(); }, 3600000);
+</script>
+</body>
+</html>
