@@ -63,10 +63,39 @@ body.light .comment-box, body.light .lyrics-search-box{background:#fff !importan
 body.light .comment-box input, body.light .lyrics-search-box input{background:#f2f2f2 !important;color:#111 !important}
 body.light .comment-box p{color:#333}
 @media(max-width:700px){.sidebar{display:none}}
+.auth-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#071322,#000)}
+.auth-card{width:100%;max-width:420px;padding:26px;background:#0A1E33;border:1px solid #26364a;border-radius:16px}
+.auth-card h1{color:#FF0000;margin-bottom:8px}.auth-card p{color:#b3b3b3;line-height:1.5}
+.auth-card input,.playlist-create input{width:100%;padding:12px;margin-top:12px;border:1px solid #33445a;border-radius:9px;background:#071322;color:#fff}
+.auth-card button{width:100%;margin-top:14px}.auth-message{min-height:20px;margin-top:12px;color:#FFD93D;font-size:13px}
+.auth-switch{margin-top:14px!important;text-align:center}.auth-switch button{width:auto;margin:0;padding:0;background:none;color:#FFD93D;border:0;cursor:pointer}
+.playlist-create{margin-top:16px}.playlist-create input{margin:0}.playlist-create button{width:100%;margin-top:8px}
+.playlist-items{display:grid;gap:6px;margin-top:8px}.playlist-items button{width:100%;padding:9px 10px;text-align:left;background:#16233A;color:#fff;border:1px solid #26364a;border-radius:8px;cursor:pointer}
+.playlist-items button:hover{border-color:#FF0000}.playlist-btn{background:#00C2FF;color:#000}
+.playlist-modal{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:15px;background:rgba(0,0,0,.8)}
+.playlist-modal-box{width:100%;max-width:440px;max-height:85vh;overflow:auto;padding:20px;background:#0A1E33;border:1px solid #333;border-radius:16px}
+.playlist-modal-box h2{margin-bottom:12px}.playlist-modal-box .playlist-items{margin:12px 0}
+body.light .playlist-items button{background:#fff;color:#111;border-color:#ddd}
+body.light .playlist-modal-box{background:#fff;color:#111}
+.app-shell{display:flex;flex:1;min-width:0;min-height:0}
+.app-shell[hidden]{display:none}
 </style>
 </head>
 <body>
 
+<div id="authScreen" class="auth-screen">
+  <form id="authForm" class="auth-card">
+    <h1>MUZIKI.COM</h1>
+    <p id="authDescription">Sign in to listen and manage your library.</p>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required>
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required>
+    <button id="authSubmit" class="btn" type="submit">Log in</button>
+    <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
+    <p class="auth-switch"><span id="authSwitchText">New to Muziki?</span> <button id="authSwitch" type="button">Create an account</button></p>
+  </form>
+</div>
+
+<div id="appShell" hidden>
 <div id="notif" class="notif"></div>
 
 <div id="lyricsModal" class="lyrics-modal" onclick="if(event.target==this) closeLyrics()">
@@ -84,12 +113,20 @@ body.light .comment-box p{color:#333}
 
 <div class="sidebar">
   <h2>MUZIKI.COM ▶️</h2><small>MP3 + Shuffle • Uganda 🇺🇬</small>
+  <div style="margin-top:16px;padding:10px;background:#16233A;border-radius:10px">
+    <small>Signed in as</small>
+    <p id="signedInEmail" style="padding:5px 0;overflow-wrap:anywhere"></p>
+    <button class="btn2" style="width:100%" onclick="signOut()">Log out</button>
+  </div>
   <p onclick="loadTrendingUganda()">🇺🇬 Trending Uganda</p>
   <p onclick="loadTrendingUganda('music')">🎵 Trending Music UG</p>
   <p onclick="loadTrendingUganda('gospel')">🙏 Trending Gospel UG</p>
   <p onclick="loadTrendingUganda('amapiano')">🎹 Trending Amapiano UG</p>
   <p onclick="showAll()">🏠 My Songs</p>
   <p onclick="showLiked()">❤️ Liked (<span id="likeCount">0</span>)</p>
+  <hr style="border:1px solid #333;margin:15px 0">
+  <h3>📚 My Playlists</h3>
+  <div id="playlistItems" class="playlist-items"></div>
   <hr style="border:1px solid #333;margin:15px 0">
   <p>API Status: <span class="badge">ACTIVE ✅</span></p>
   <p>Mode: <span class="mp3-badge">🎧 MP3 ONLY ON</span></p>
@@ -108,6 +145,7 @@ body.light .comment-box p{color:#333}
     <button class="btn-shuffle" onclick="shuffleSongs()">🔀 Shuffle Mix</button>
     <button class="btn2" onclick="toggleTheme()" id="themeBtnTop">☀️ Light Mode</button>
     <button class="btn2" onclick="loadTrendingUganda()">🇺🇬 Trending UG</button>
+    <button class="btn2" onclick="signOut()">🚪 Log out</button>
   </div>
   <div class="search-suggest">
     <button onclick="quickSearch('Eddy Kenzo')">Eddy Kenzo</button>
@@ -118,6 +156,16 @@ body.light .comment-box p{color:#333}
     <button onclick="quickSearch('Rema Namakula')">Rema</button>
     <button onclick="quickSearch('Joshua Baraka Nana')">Joshua Baraka</button>
     <button onclick="quickSearch('Amapiano Uganda')">Amapiano UG</button>
+  </div>
+
+  <div style="background:#16233A;padding:14px;border-radius:12px;margin-bottom:14px">
+    <h3>📚 My Library</h3>
+    <div id="playlistItemsMain" class="playlist-items"></div>
+    <form id="createPlaylistForm" class="playlist-create" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="newPlaylistName" maxlength="80" placeholder="New playlist name" aria-label="New playlist name" required style="flex:1;min-width:170px">
+      <button class="btn" type="submit">＋ Create playlist</button>
+    </form>
+    <p id="playlistStatus" style="font-size:12px;color:#b3b3b3;padding:6px 0" role="status"></p>
   </div>
 
   <div class="trending-banner">
@@ -171,9 +219,29 @@ body.light .comment-box p{color:#333}
   </div>
   <div id="ytPlayer"></div>
 </div>
+</div>
+
+<div id="playlistModal" class="playlist-modal" onclick="if(event.target===this) closePlaylistPicker()">
+  <div class="playlist-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2>＋ Add to playlist</h2>
+      <button class="btn" onclick="closePlaylistPicker()" style="padding:8px 14px">✕ Close</button>
+    </div>
+    <div id="playlistChoices" class="playlist-items"></div>
+    <form id="pickerCreateForm" class="playlist-create">
+      <input id="pickerPlaylistName" maxlength="80" placeholder="Or create a new playlist" aria-label="New playlist name" required>
+      <button class="btn" type="submit">Create and add song</button>
+    </form>
+  </div>
+</div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://bzepsxlzsspcmrajwufm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_r0BxuLV9wYIDoWVDeI74jA_WsBLGysx";
+let supabaseClient = null, currentUser = null, playlists = [], activePlaylistId = null, pendingTrackIndex = null;
+let authMode = 'signin';
 let API_KEY = localStorage.getItem('muziki_yt_key') || 'AIzaSyBiUkf64lYgZXWdkjI8KJnyn_h_bdCaU5E';
 let tracks=[
   {title:"Trending Uganda - Loading...", artist:"MUZIKI.COM", genre:"Uganda", yt:"dQw4w9WgXcQ", plays:0, thumb:""},
@@ -183,6 +251,7 @@ let tracks=[
   {title:"Street Anthem UG", artist:"Killa", genre:"Hip Hop", yt:"OPf0YbXqDm0", plays:7200, thumb:""},
   {title:"Dance Tonight UG", artist:"Melo", genre:"Afrobeats", yt:"fJ9rUzIMcZQ", plays:6900, thumb:""},
 ];
+const defaultTracks=tracks.slice();
 let liked=new Set(), i=0, player=null, isPlaying=false, currentList=tracks;
 let mp3Only = true;
 document.body.classList.add('mp3-only');
@@ -252,7 +321,7 @@ function render(list){
   list.forEach((t,idx)=>{
     let globalIdx=tracks.indexOf(t); let heart=liked.has(globalIdx)?'❤️':'♡';
     let rank = `<div class="rank-badge">#${idx+1}</div>`;
-    document.getElementById('songs').innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p>🎤 ${t.artist}</p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button></div></div>`;
+    document.getElementById('songs').innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p>🎤 ${t.artist}</p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
   });
   document.getElementById('likeCount').innerText=liked.size;
 }
@@ -353,6 +422,190 @@ async function youtubeSearch(preset){
 function quickSearch(q){youtubeSearch(q)}
 function showAll(){document.getElementById('pageTitle').innerText='🏠 My Songs'; render(tracks)}
 function showLiked(){document.getElementById('pageTitle').innerText='❤️ Liked'; render(tracks.filter((t,ix)=>liked.has(ix)))}
+function setAuthMessage(message){document.getElementById('authMessage').innerText=message}
+function setAuthMode(mode){
+  authMode=mode;
+  document.getElementById('authDescription').innerText=mode==='signup'?'Create an account to start your personal music library.':'Sign in to listen and manage your library.';
+  document.getElementById('authSubmit').innerText=mode==='signup'?'Create account':'Log in';
+  document.getElementById('authSwitchText').innerText=mode==='signup'?'Already have an account?':'New to Muziki?';
+  document.getElementById('authSwitch').innerText=mode==='signup'?'Log in':'Create an account';
+  document.getElementById('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';
+  setAuthMessage('');
+}
+async function initializeAuth(){
+  if(!window.supabase || SUPABASE_URL==='YOUR_SUPABASE_URL' || SUPABASE_ANON_KEY==='YOUR_SUPABASE_ANON_KEY'){
+    setAuthMessage('Supabase is not configured. Add your project URL and publishable anon key in index.html.');
+    document.getElementById('authSubmit').disabled=true;
+    return;
+  }
+  try{
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    supabaseClient.auth.onAuthStateChange((event,session)=>{
+      if(session && session.user) showSignedInApp(session.user);
+      else if(event==='SIGNED_OUT') showSignedOutScreen();
+    });
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error){setAuthMessage('Could not check your login: '+error.message);return}
+    if(data.session) await showSignedInApp(data.session.user);
+  }catch(error){setAuthMessage('Could not connect to Supabase: '+error.message)}
+}
+async function showSignedInApp(user){
+  const changedUser=!currentUser || currentUser.id!==user.id;
+  currentUser=user;
+  document.getElementById('signedInEmail').innerText=user.email||'Signed in';
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('appShell').hidden=false;
+  if(changedUser){
+    await loadPlaylists();
+    loadTrendingUganda();
+  }
+}
+function showSignedOutScreen(){
+  currentUser=null;
+  playlists=[];
+  activePlaylistId=null;
+  if(player)player.stopVideo();
+  tracks=defaultTracks.slice();
+  liked=new Set();
+  i=0;
+  currentList=tracks;
+  document.getElementById('appShell').hidden=true;
+  document.getElementById('authScreen').style.display='flex';
+  setAuthMessage('');
+  render(tracks);
+}
+document.getElementById('authForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!supabaseClient){setAuthMessage('Authentication is unavailable until Supabase is configured.');return}
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const submit=document.getElementById('authSubmit');
+  submit.disabled=true;
+  setAuthMessage(authMode==='signup'?'Creating your account...':'Signing in...');
+  try{
+    const result=authMode==='signup'
+      ? await supabaseClient.auth.signUp({email,password})
+      : await supabaseClient.auth.signInWithPassword({email,password});
+    if(result.error) throw result.error;
+    if(authMode==='signup' && !result.data.session) setAuthMessage('Account created. Check your email to confirm, then log in.');
+    else setAuthMessage('Signed in.');
+  }catch(error){setAuthMessage(error.message||'Authentication failed.')}
+  finally{submit.disabled=false}
+});
+document.getElementById('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='signin'?'signup':'signin'));
+async function signOut(){
+  if(!supabaseClient)return;
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)showToast('❌ Could not log out: '+error.message);
+  }catch(error){showToast('❌ Could not log out: '+error.message)}
+}
+async function loadPlaylists(){
+  if(!currentUser)return;
+  try{
+    const {data,error}=await supabaseClient.from('playlists').select('id,name,tracks').eq('user_id',currentUser.id).order('created_at',{ascending:true});
+    if(error){document.getElementById('playlistStatus').innerText='Could not load playlists: '+error.message;return}
+    playlists=(data||[]).map(playlist=>({
+      ...playlist,
+      tracks:(playlist.tracks||[]).map(savedTrack=>{
+        let existing=tracks.find(track=>track.yt===savedTrack.yt);
+        if(existing)return existing;
+        const restored={title:savedTrack.title||'Unknown song',artist:savedTrack.artist||'Unknown artist',genre:savedTrack.genre||'Playlist',yt:savedTrack.yt,thumb:savedTrack.thumb||'',plays:Number(savedTrack.plays)||0};
+        tracks.push(restored);
+        return restored;
+      }).filter(track=>track.yt)
+    }));
+    document.getElementById('playlistStatus').innerText=playlists.length?'':'No playlists yet.';
+    renderPlaylistItems();
+  }catch(error){document.getElementById('playlistStatus').innerText='Could not load playlists: '+error.message}
+}
+function renderPlaylistItems(){
+  ['playlistItems','playlistItemsMain'].forEach(listId=>{
+    const list=document.getElementById(listId);
+    list.replaceChildren();
+    playlists.forEach(playlist=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.innerText=`${playlist.name} (${playlist.tracks.length})`;
+      button.addEventListener('click',()=>openPlaylist(playlist.id));
+      list.appendChild(button);
+    });
+  });
+}
+async function createPlaylist(name,track){
+  const cleanName=name.trim();
+  if(!cleanName){showToast('❌ Enter a playlist name');return false}
+  if(!currentUser || !supabaseClient){showToast('❌ Please log in to create a playlist');return false}
+  const savedTrack=track?{title:track.title,artist:track.artist,genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}:null;
+  try{
+    const {data,error}=await supabaseClient.from('playlists').insert({
+      user_id:currentUser.id,
+      name:cleanName,
+      tracks:savedTrack?[savedTrack]:[]
+    }).select('id,name,tracks').single();
+    if(error){showToast('❌ Could not create playlist: '+error.message);return false}
+    playlists.push({...data,tracks:savedTrack?[track]:[]});
+    renderPlaylistItems();
+    document.getElementById('playlistStatus').innerText='';
+    showToast(track?'✅ Playlist created and song added':'✅ Playlist created');
+    return true;
+  }catch(error){showToast('❌ Could not create playlist: '+error.message);return false}
+}
+document.getElementById('createPlaylistForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const input=document.getElementById('newPlaylistName');
+  if(await createPlaylist(input.value))input.value='';
+});
+function openPlaylistPicker(trackIndex){
+  pendingTrackIndex=trackIndex;
+  const choices=document.getElementById('playlistChoices');
+  choices.replaceChildren();
+  if(!playlists.length){
+    const empty=document.createElement('p');
+    empty.innerText='Create a playlist below to save this song.';
+    choices.appendChild(empty);
+  }
+  playlists.forEach(playlist=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.innerText=`${playlist.name} (${playlist.tracks.length})`;
+    button.addEventListener('click',()=>addTrackToPlaylist(playlist.id));
+    choices.appendChild(button);
+  });
+  document.getElementById('playlistModal').style.display='flex';
+}
+function closePlaylistPicker(){document.getElementById('playlistModal').style.display='none';pendingTrackIndex=null}
+document.getElementById('pickerCreateForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const track=tracks[pendingTrackIndex];
+  if(!track)return;
+  const input=document.getElementById('pickerPlaylistName');
+  if(await createPlaylist(input.value,track)){input.value='';closePlaylistPicker()}
+});
+async function addTrackToPlaylist(playlistId){
+  const playlist=playlists.find(item=>item.id===playlistId);
+  const track=tracks[pendingTrackIndex];
+  if(!playlist||!track)return;
+  if(playlist.tracks.some(item=>item.yt===track.yt)){showToast('This song is already in that playlist.');return}
+  const savedTracks=[...playlist.tracks.map(item=>({title:item.title,artist:item.artist,genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0})),{title:track.title,artist:track.artist,genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}];
+  try{
+    const {error}=await supabaseClient.from('playlists').update({tracks:savedTracks}).eq('id',playlist.id).eq('user_id',currentUser.id);
+    if(error){showToast('❌ Could not update playlist: '+error.message);return}
+    playlist.tracks.push(track);
+    renderPlaylistItems();
+    if(activePlaylistId===playlist.id)openPlaylist(playlist.id);
+    closePlaylistPicker();
+    showToast('✅ Added to '+playlist.name);
+  }catch(error){showToast('❌ Could not update playlist: '+error.message)}
+}
+function openPlaylist(playlistId){
+  const playlist=playlists.find(item=>item.id===playlistId);
+  if(!playlist)return;
+  activePlaylistId=playlistId;
+  document.getElementById('pageTitle').innerText='📚 '+playlist.name;
+  document.getElementById('searchStatus').innerText=playlist.tracks.length?playlist.tracks.length+' songs in this playlist':'This playlist is empty. Add songs from the library.';
+  render(playlist.tracks);
+}
 function onYouTubeIframeAPIReady(){player=new YT.Player('ytPlayer',{height:'210',width:'100%',videoId:tracks[0].yt,playerVars:{autoplay:0,controls:1},events:{onStateChange:onState}})}
 function onState(e){if(e.data==YT.PlayerState.ENDED) next(); if(e.data==YT.PlayerState.PLAYING){isPlaying=true; document.getElementById('playBtn').innerText='⏸'} if(e.data==YT.PlayerState.PAUSED){isPlaying=false; document.getElementById('playBtn').innerText='▶'}}
 function play(idx){i=idx; let t=tracks[i]; document.getElementById('nowTitle').innerText=t.title; document.getElementById('nowArtist').innerText=t.artist+' • MP3 Only'; document.getElementById('nowThumb').src=thumb(t); if(player){player.loadVideoById(t.yt); isPlaying=true; document.getElementById('playBtn').innerText='⏸'} else showToast('Player loading... tap again')}
@@ -379,8 +632,8 @@ function likeCurrent(){liked.has(i)?liked.delete(i):liked.add(i); render(current
 function openYouTube(){window.open('https://www.youtube.com/watch?v='+tracks[i].yt,'_blank')}
 function addComment(){let v=document.getElementById('commentInput').value.trim(); if(!v) return; document.getElementById('commentList').innerHTML+=`<p><b>You:</b> ${v}</p>`; document.getElementById('commentInput').value=''; showToast('💬 Comment posted!')}
 function showToast(m){let n=document.getElementById('notif'); n.innerText=m; n.style.display='block'; setTimeout(()=>n.style.display='none',3500)}
-window.addEventListener('load', ()=>{ setTimeout(()=>{ loadTrendingUganda(); }, 800); });
-setInterval(()=>{ if(API_KEY) loadTrendingUganda(); }, 3600000);
+window.addEventListener('load', ()=>{ initializeAuth(); });
+setInterval(()=>{ if(API_KEY && currentUser) loadTrendingUganda(); }, 3600000);
 </script>
 </body>
 </html>
