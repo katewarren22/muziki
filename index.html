@@ -161,6 +161,11 @@ body.light .playlist-modal-box{background:#fff;color:#111}
   <div style="background:#16233A;padding:14px;border-radius:12px;margin-bottom:14px">
     <h3>📚 My Library</h3>
     <div id="playlistItemsMain" class="playlist-items"></div>
+    <div id="libraryPlaylistDetail" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #33445a">
+      <h4 id="libraryPlaylistTitle"></h4>
+      <p id="libraryPlaylistStatus" style="font-size:12px;color:#b3b3b3;padding:6px 0"></p>
+      <div id="libraryPlaylistSongs" class="grid"></div>
+    </div>
     <form id="createPlaylistForm" class="playlist-create" style="display:flex;gap:8px;flex-wrap:wrap">
       <input id="newPlaylistName" maxlength="80" placeholder="New playlist name" aria-label="New playlist name" required style="flex:1;min-width:170px">
       <button class="btn" type="submit">＋ Create playlist</button>
@@ -317,13 +322,14 @@ applyTheme();
 
 function thumb(t){return t.thumb || "https://i.ytimg.com/vi/"+t.yt+"/hqdefault.jpg"}
 function cleanTitle(t){return t.replace(/\(.*?\)/g,'').replace(/\[.*?\]/g,'').replace(/Official Video/gi,'').replace(/Official Audio/gi,'').replace(/Lyrics/gi,'').replace(/ft\.|feat\./gi,'').trim();}
-function render(list){
+function render(list,containerId='songs'){
   currentList=list;
-  document.getElementById('songs').innerHTML='';
+  const songsContainer=document.getElementById(containerId);
+  songsContainer.innerHTML='';
   list.forEach((t,idx)=>{
     let globalIdx=tracks.findIndex(track=>track.yt===t.yt); let heart=liked.has(globalIdx)?'❤️':'♡';
     let rank = `<div class="rank-badge">#${idx+1}</div>`;
-    document.getElementById('songs').innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p>🎤 ${t.artist}</p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
+    songsContainer.innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p>🎤 ${t.artist}</p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
   });
   document.getElementById('likeCount').innerText=liked.size;
 }
@@ -583,7 +589,7 @@ function renderPlaylistItems(){
       const button=document.createElement('button');
       button.type='button';
       button.innerText=`${playlist.name} (${playlist.tracks.length})`;
-      button.addEventListener('click',()=>openPlaylist(playlist.id));
+      button.addEventListener('click',()=>openPlaylist(playlist.id,listId==='playlistItemsMain'));
       list.appendChild(button);
     });
   });
@@ -611,7 +617,10 @@ async function createPlaylist(name,track){
 document.getElementById('createPlaylistForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const input=document.getElementById('newPlaylistName');
-  if(await createPlaylist(input.value))input.value='';
+  if(await createPlaylist(input.value)){
+    input.value='';
+    openPlaylist(playlists[playlists.length-1].id,true);
+  }
 });
 function openPlaylistPicker(trackIndex){
   pendingTrackIndex=trackIndex;
@@ -656,13 +665,24 @@ async function addTrackToPlaylist(playlistId){
     showToast('✅ Added to '+playlist.name);
   }catch(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error)}
 }
-function openPlaylist(playlistId){
+function openPlaylist(playlistId,inLibrary=false){
   const playlist=playlists.find(item=>item.id===playlistId);
   if(!playlist)return;
   activePlaylistId=playlistId;
+  const libraryDetail=document.getElementById('libraryPlaylistDetail');
+  if(inLibrary){
+    libraryDetail.hidden=false;
+    document.getElementById('libraryPlaylistTitle').innerText='📚 '+playlist.name;
+    document.getElementById('libraryPlaylistStatus').innerText=playlist.tracks.length?playlist.tracks.length+' songs in this playlist':'This playlist is empty. Add songs from the library.';
+    render(playlist.tracks,'libraryPlaylistSongs');
+    libraryDetail.scrollIntoView({behavior:'smooth',block:'nearest'});
+    return;
+  }
+  libraryDetail.hidden=true;
   document.getElementById('pageTitle').innerText='📚 '+playlist.name;
   document.getElementById('searchStatus').innerText=playlist.tracks.length?playlist.tracks.length+' songs in this playlist':'This playlist is empty. Add songs from the library.';
   render(playlist.tracks);
+  document.getElementById('pageTitle').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function loadYouTubeIframeAPI(){
   if(window.location.protocol==='file:')return;
