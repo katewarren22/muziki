@@ -585,18 +585,19 @@ document.getElementById('pickerCreateForm').addEventListener('submit',async even
 async function addTrackToPlaylist(playlistId){
   const playlist=playlists.find(item=>item.id===playlistId);
   const track=tracks[pendingTrackIndex];
-  if(!playlist||!track)return;
-  if(playlist.tracks.some(item=>item.yt===track.yt)){showToast('This song is already in that playlist.');return}
+  showToast('Adding '+(track?track.title:'song')+'...');
+  if(!playlist||!track){showToast('❌ No song selected. Try again.');return}
+  if(playlist.tracks.some(item=>item.yt===track.yt)){showToast('This song is already in that playlist.');closePlaylistPicker();return}
   const savedTracks=[...playlist.tracks.map(item=>({title:item.title,artist:item.artist,genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0})),{title:track.title,artist:track.artist,genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}];
   try{
     const {error}=await supabaseClient.from('playlists').update({tracks:savedTracks}).eq('id',playlist.id).eq('user_id',currentUser.id);
-    if(error){showToast('❌ Could not update playlist: '+error.message);return}
+    if(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error);return}
     playlist.tracks.push(track);
     renderPlaylistItems();
     if(activePlaylistId===playlist.id)openPlaylist(playlist.id);
     closePlaylistPicker();
     showToast('✅ Added to '+playlist.name);
-  }catch(error){showToast('❌ Could not update playlist: '+error.message)}
+  }catch(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error)}
 }
 function openPlaylist(playlistId){
   const playlist=playlists.find(item=>item.id===playlistId);
