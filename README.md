@@ -35,6 +35,8 @@ create policy "Users can update their own playlists"
   with check (auth.uid() = user_id);
 ```
 
-4. Configure the site's URL and allowed redirect URLs under **Authentication → URL Configuration**. For local testing, serve the repository with a local web server and add its URL (for example, `http://localhost:8000`) to the allowed URLs.
+4. Configure the site's URL and allowed redirect URLs under **Authentication → URL Configuration**. For local testing, serve the repository with a local web server and add its URL (for example, `http://localhost:8000`) to the allowed URLs. On Windows, run `py -m http.server 8000` from the repository folder and open `http://localhost:8000`; do not open `index.html` directly as a `file://` URL because YouTube blocks embedded playback without an HTTP referrer.
 
-Users must sign in before the app is shown. Playlists are stored in Supabase and protected by row-level security so a user can only access their own playlists. Search, playback, and playlist features also require an internet connection.
+Users must sign in before the app is shown. Playlists are stored in Supabase and protected by row-level security so a user can only access their own playlists. Search, playback, lyrics, and playlist features also require an internet connection.
+
+The app automatically creates a **Liked Songs** playlist for each signed-in user. Liking or unliking a song updates that playlist, and the selection is preserved across sessions.
