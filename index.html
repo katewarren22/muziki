@@ -20,6 +20,37 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .search-suggestions button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 12px;background:transparent;color:#fff;border:0;border-radius:8px;text-align:left;cursor:pointer}
 .search-suggestions button:hover,.search-suggestions button[aria-selected="true"]{background:#1E2A3A}
 .search-suggestions small{color:#b3b3b3;white-space:nowrap}
+.search-view-header{display:none}
+.search-entry{display:flex;align-items:center;gap:8px;flex:1;min-width:280px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-field{flex:1;min-width:0}
+.search-field .search-submit{position:absolute;top:3px;right:3px;width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:#fff;font-size:19px;cursor:pointer}
+.search-field .search-submit:hover{background:rgba(255,255,255,.1)}
+.search-discovery{display:none}
+.app-shell.view-search .main>:not(.top):not(.search-discovery){display:none!important}
+.app-shell.view-search .top .top-actions{display:none}
+.app-shell.view-search .search-view-header,.app-shell.view-search .search-discovery{display:block}
+.app-shell.view-results .main>:not(.top):not(#pageTitle):not(#searchStatus):not(#songs){display:none!important}
+.app-shell.view-results .top .top-actions{display:none}
+.app-shell.view-results .search-view-header{display:none}
+.app-shell.view-library .main>:not(.library-section){display:none!important}
+.app-shell.view-library .library-section{min-height:calc(100vh - 40px);margin:0}
+.search-discovery h2{margin-bottom:12px;font-size:17px}
+.search-frequent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.search-frequent-item{min-width:0;padding:0;background:transparent;color:#fff;border:0;text-align:center;cursor:pointer}
+.search-frequent-avatar{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 7px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#35405d,#151b28);color:#fff;font-size:22px;font-weight:bold}
+.search-frequent-avatar img{width:100%;height:100%;object-fit:cover}
+.search-frequent-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.search-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.search-category-card{position:relative;display:flex;align-items:flex-end;min-height:96px;padding:12px;overflow:hidden;border:0;border-radius:10px;color:#fff;text-align:left;font-size:14px;font-weight:bold;cursor:pointer;isolation:isolate}
+.search-category-card:before{content:attr(data-icon);position:absolute;top:3px;right:10px;z-index:-1;color:rgba(255,255,255,.18);font-size:64px;font-weight:bold;line-height:1}
+.search-category-card:hover{filter:brightness(1.1)}
+.category-new{background:linear-gradient(135deg,#7426ef,#a51fe3)}
+.category-pop{background:linear-gradient(135deg,#e42bd1,#f044c4)}
+.category-hiphop{background:linear-gradient(135deg,#383838,#555)}
+.category-holiday{background:linear-gradient(135deg,#008f72,#0db58b)}
+.category-afrobeats{background:linear-gradient(135deg,#00a88a,#14dca6)}
+.category-gospel{background:linear-gradient(135deg,#ad161c,#e3323b)}
 .btn{background:#FF0000;color:#fff;padding:11px 16px;border-radius:20px;border:none;font-weight:bold;cursor:pointer}
 .btn2{background:transparent;color:#fff;padding:11px 14px;border-radius:20px;border:1px solid #FF0000;cursor:pointer}
 .btn-shuffle{background:#FFD93D;color:#000;padding:11px 16px;border-radius:20px;border:none;font-weight:bold;cursor:pointer}
@@ -134,8 +165,6 @@ body.mp3-only .player-left img{border-radius:50%;animation:spin 6s linear infini
 .artist-media-item a:hover{color:#00C2FF}
 .artist-media-empty{color:#b3b3b3;font-size:13px}
 .artist-profile-close{flex:none}
-.search-suggest{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.search-suggest button{background:#16233A;color:#fff;border:1px solid #333;padding:7px 12px;border-radius:20px;cursor:pointer;font-size:12px}
 body.light{background:#f2f2f2;color:#111}
 body.light .sidebar{background:#fff;color:#111;border-right:1px solid #ddd}
 body.light .sidebar p{color:#555}
@@ -148,6 +177,9 @@ body.light .search-suggestions{background:#fff;border-color:#ddd;box-shadow:0 10
 body.light .search-suggestions button{color:#111}
 body.light .search-suggestions button:hover,body.light .search-suggestions button[aria-selected="true"]{background:#f2f2f2}
 body.light .search-suggestions small{color:#666}
+body.light .search-frequent-item{color:#111}
+body.light .search-frequent-avatar{color:#fff}
+body.light .search-field .search-submit{color:#111}
 body.light .btn2{color:#111;border-color:#FF0000}
 body.light .card{background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
 body.light .card:hover{background:#ffe8e8}
@@ -169,7 +201,6 @@ body.light .player button.expanded-play{background:#111;color:#fff}
 body.light .player-queue-box{background:#fff;color:#111;border-color:#ddd}
 body.light .player-queue-item:hover,body.light .player-queue-item[aria-current="true"]{background:#edf1f5!important}
 body.light .player-queue-copy span,body.light .player-queue-empty{color:#666}
-body.light .search-suggest button{background:#fff;color:#111;border-color:#ddd}
 body.light .lyrics-box{background:#fff;color:#111}
 body.light .lyrics-box pre{color:#222}
 body.light .lyrics-modal{background:rgba(0,0,0,0.5)}
@@ -182,9 +213,35 @@ body.light .artist-media-item a{color:#111}
 body.light .comment-box, body.light .lyrics-search-box{background:#fff !important;color:#111}
 body.light .comment-box input, body.light .lyrics-search-box input{background:#f2f2f2 !important;color:#111 !important}
 body.light .comment-box p{color:#333}
-@media(max-width:700px){.sidebar{display:none}}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:12;display:flex;align-items:center;justify-content:space-around;min-height:58px;padding:6px 12px max(6px,env(safe-area-inset-bottom));background:rgba(10,12,16,.96);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px)}
+  .mobile-bottom-nav button{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;background:transparent;color:#a8a8ad;border:0;font-size:10px;cursor:pointer}
+  .mobile-bottom-nav button[aria-current="page"]{color:#fff}
+  .mobile-bottom-nav button[aria-current="page"] .nav-icon{color:#ff5b56}
+  .nav-icon{font-size:19px;line-height:1}
+  .player:not(.expanded){bottom:58px}
+  .main{padding-bottom:164px}
+  .app-shell.view-search .main{padding:20px 16px 16px;background:#08090b}
+  .app-shell.view-search .top{display:grid;grid-template-columns:1fr;gap:19px;margin-bottom:23px}
+  .app-shell.view-search .search-view-header{display:flex;align-items:center;justify-content:space-between}
+  .search-view-header h1{font-size:26px}
+  .search-account-orbit{width:24px;height:24px;border:1px solid #c5c5c5;border-radius:50%}
+  .app-shell.view-search .search-entry{width:100%;min-width:0}
+  .app-shell.view-search .search-field{min-width:0}
+  .app-shell.view-search .search-type{display:none}
+  .app-shell.view-search .search-field input{height:42px;padding:0 45px 0 13px;border:0;border-radius:9px;background:#292a2c;font-size:13px}
+  .app-shell.view-search .search-field .search-submit{top:2px;right:2px;width:38px;height:38px}
+  .app-shell.view-search .search-discovery{display:block}
+  .app-shell.view-search .search-discovery h2{margin-bottom:10px;font-size:15px}
+  .app-shell.view-search .search-frequent{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:22px}
+  .app-shell.view-search .search-frequent-avatar{width:clamp(54px,17vw,72px);height:clamp(54px,17vw,72px)}
+  .app-shell.view-search .search-frequent-item strong{font-size:10px}
+  .app-shell.view-search .search-category-grid{gap:8px}
+  .app-shell.view-search .search-category-card{min-height:92px;padding:10px;font-size:12px}
+}
 @media(max-width:520px){
-  .main{padding:14px;padding-bottom:105px}
+  .main{padding:14px;padding-bottom:164px}
   .player{padding:7px 10px}
   .player-top{gap:7px}
   .player-left{gap:7px}
@@ -239,7 +296,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
   </form>
 </div>
 
-<div id="appShell" class="app-shell" hidden>
+<div id="appShell" class="app-shell view-listen" hidden>
 <div id="notif" class="notif"></div>
 
 <div id="lyricsModal" class="lyrics-modal" onclick="if(event.target==this) closeLyrics()">
@@ -325,36 +382,44 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 
 <div class="main">
   <div class="top">
-    <select id="searchType" class="search-type" aria-label="Search category" onchange="updateSearchSuggestions()">
-      <option value="all">All music</option>
-      <option value="song">Songs</option>
-      <option value="artist">Artists</option>
-      <option value="album">Albums</option>
-      <option value="genre">Genres</option>
-    </select>
-    <div class="search-field">
-      <input id="searchInput" type="search" role="combobox" aria-label="Search music" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchSuggestions" autocomplete="off" placeholder="Search songs, artists, albums, genres..." oninput="updateSearchSuggestions()" onfocus="updateSearchSuggestions()" onkeydown="handleSearchKeydown(event)">
-      <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
+      <div class="search-view-header"><h1>Search</h1><span class="search-account-orbit" aria-hidden="true"></span></div>
+      <div class="search-entry">
+        <select id="searchType" class="search-type" aria-label="Search category" onchange="updateSearchSuggestions()">
+          <option value="all">All music</option>
+          <option value="song">Songs</option>
+          <option value="artist">Artists</option>
+          <option value="album">Albums</option>
+          <option value="genre">Genres</option>
+        </select>
+        <div class="search-field">
+          <input id="searchInput" type="search" role="combobox" aria-label="Search music" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchSuggestions" autocomplete="off" placeholder="Artists, Songs, Albums, Genres, and More" oninput="updateSearchSuggestions()" onfocus="updateSearchSuggestions()" onkeydown="handleSearchKeydown(event)">
+          <button class="search-submit" type="button" aria-label="Search" onclick="youtubeSearch()">⌕</button>
+          <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn2" onclick="searchLyricsFromInput()">🎤 Lyrics</button>
+        <button class="btn-shuffle" onclick="shuffleSongs()">🔀 Shuffle Mix</button>
+        <button class="btn2" onclick="toggleTheme()" id="themeBtnTop">☀️ Light Mode</button>
+        <button class="btn2" onclick="loadTrendingUganda()">🇺🇬 Trending UG</button>
+        <button class="btn2" onclick="signOut()">🚪 Log out</button>
+      </div>
     </div>
-    <button class="btn" onclick="youtubeSearch()">🔍 Search</button>
-    <button class="btn2" onclick="searchLyricsFromInput()">🎤 Lyrics</button>
-    <button class="btn-shuffle" onclick="shuffleSongs()">🔀 Shuffle Mix</button>
-    <button class="btn2" onclick="toggleTheme()" id="themeBtnTop">☀️ Light Mode</button>
-    <button class="btn2" onclick="loadTrendingUganda()">🇺🇬 Trending UG</button>
-    <button class="btn2" onclick="signOut()">🚪 Log out</button>
-  </div>
-  <div class="search-suggest">
-    <button onclick="quickSearch('Eddy Kenzo')">Eddy Kenzo</button>
-    <button onclick="quickSearch('Azawi')">Azawi</button>
-    <button onclick="quickSearch('Fik Fameica')">Fik Fameica</button>
-    <button onclick="quickSearch('Sheebah')">Sheebah</button>
-    <button onclick="quickSearch('Bebe Cool')">Bebe Cool</button>
-    <button onclick="quickSearch('Rema Namakula')">Rema</button>
-    <button onclick="quickSearch('Joshua Baraka Nana')">Joshua Baraka</button>
-    <button onclick="quickSearch('Amapiano Uganda')">Amapiano UG</button>
-  </div>
+    <section class="search-discovery" id="searchDiscovery">
+      <h2>Frequently Searched</h2>
+      <div id="frequentSearches" class="search-frequent"></div>
+      <h2>Categories</h2>
+      <div class="search-category-grid">
+        <button class="search-category-card category-new" data-icon="✦" type="button" onclick="searchCategory('New Releases','all')">New Releases</button>
+        <button class="search-category-card category-pop" data-icon="♪" type="button" onclick="searchCategory('Pop','genre')">Pop</button>
+        <button class="search-category-card category-hiphop" data-icon="♫" type="button" onclick="searchCategory('Hip-Hop','genre')">Hip-Hop</button>
+        <button class="search-category-card category-holiday" data-icon="❄" type="button" onclick="searchCategory('Holidays','all')">Holidays</button>
+        <button class="search-category-card category-afrobeats" data-icon="♫" type="button" onclick="searchCategory('Afrobeats','genre')">Afrobeats</button>
+        <button class="search-category-card category-gospel" data-icon="✧" type="button" onclick="searchCategory('Gospel','genre')">Gospel</button>
+      </div>
+    </section>
 
-  <div style="background:#16233A;padding:14px;border-radius:12px;margin-bottom:14px">
+    <div class="library-section" style="background:#16233A;padding:14px;border-radius:12px;margin-bottom:14px">
     <h3>📚 My Library</h3>
     <div id="playlistItemsMain" class="playlist-items"></div>
     <div id="libraryPlaylistDetail" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #33445a">
@@ -393,6 +458,12 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <div id="commentList" style="margin-top:10px"><p><b>Ava:</b> Uganda trending is 🔥🔥</p></div>
   </div>
 </div>
+
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+  <button type="button" data-app-view="listen" aria-current="page" onclick="showAll()"><span class="nav-icon" aria-hidden="true">▶</span><span>Listen Now</span></button>
+  <button type="button" data-app-view="search" onclick="setAppView('search')"><span class="nav-icon" aria-hidden="true">⌕</span><span>Search</span></button>
+  <button type="button" data-app-view="library" onclick="setAppView('library')"><span class="nav-icon" aria-hidden="true">▤</span><span>Library</span></button>
+</nav>
 
 <div class="player" id="musicPlayer">
   <div class="player-top">
@@ -573,6 +644,54 @@ updatePlayerLikeButton();
 
 const searchTypeLabels={all:'All music',song:'Songs',artist:'Artists',album:'Albums',genre:'Genres'};
 const searchTypeTitleLabels={all:'Music',song:'Song',artist:'Artist',album:'Album',genre:'Genre'};
+const frequentSearchTerms=['Eddy Kenzo','Azawi','Fik Fameica','Sheebah'];
+function renderFrequentSearches(){
+  const container=document.getElementById('frequentSearches');
+  if(!container)return;
+  container.replaceChildren();
+  frequentSearchTerms.forEach(term=>{
+    const matchingTrack=tracks.find(track=>track.artist&&track.artist.toLowerCase().includes(term.toLowerCase()));
+    const item=document.createElement('button');
+    item.type='button';
+    item.className='search-frequent-item';
+    item.setAttribute('aria-label','Search artists for '+term);
+    const avatar=document.createElement('span');
+    avatar.className='search-frequent-avatar';
+    if(matchingTrack){
+      const artwork=document.createElement('img');
+      artwork.src=thumb(matchingTrack);
+      artwork.alt='';
+      avatar.appendChild(artwork);
+    }else avatar.innerText=term.slice(0,1).toUpperCase();
+    const label=document.createElement('strong');
+    label.innerText=term;
+    item.append(avatar,label);
+    item.addEventListener('click',()=>youtubeSearch(term,'artist'));
+    container.appendChild(item);
+  });
+}
+function setAppView(view){
+  if(!['listen','search','results','library'].includes(view))return;
+  const shell=document.getElementById('appShell');
+  shell.classList.remove('view-listen','view-search','view-results','view-library');
+  shell.classList.add('view-'+view);
+  document.querySelectorAll('.mobile-bottom-nav [data-app-view]').forEach(button=>{
+    const activeView=view==='results'?'search':view;
+    if(button.dataset.appView===activeView)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  document.querySelector('.main').scrollTop=0;
+  if(view!=='results')closeSearchSuggestions();
+  if(view==='search'){
+    document.getElementById('searchType').value='all';
+    renderFrequentSearches();
+  }
+}
+function searchCategory(query,type){
+  document.getElementById('searchInput').value=query;
+  document.getElementById('searchType').value=type;
+  youtubeSearch(query,type);
+}
 function closeSearchSuggestions(){
   const input=document.getElementById('searchInput');
   document.getElementById('searchSuggestions').hidden=true;
@@ -797,6 +916,7 @@ async function youtubeSearch(preset,searchType){
   if(!q)return;
   input.value=q;
   closeSearchSuggestions();
+  setAppView('results');
   const queryByType={
     all:q,
     song:q+' song',
@@ -1091,8 +1211,8 @@ async function openArtistProfile(trackIndex){
     document.getElementById('artistProfileStatus').innerText='Could not load the complete artist profile: '+error.message+monthlyListenerWarning;
   }
 }
-function showAll(){document.getElementById('pageTitle').innerText='🏠 My Songs'; render(tracks)}
-function showLiked(){document.getElementById('pageTitle').innerText='❤️ Liked'; render(tracks.filter((t,ix)=>liked.has(ix)))}
+function showAll(){setAppView('listen');document.getElementById('pageTitle').innerText='🏠 My Songs';document.getElementById('searchStatus').innerText='';render(tracks)}
+function showLiked(){setAppView('listen');document.getElementById('pageTitle').innerText='❤️ Liked';document.getElementById('searchStatus').innerText='';render(tracks.filter((t,ix)=>liked.has(ix)))}
 function setAuthMessage(message){document.getElementById('authMessage').innerText=message}
 function setAuthMode(mode){
   authMode=mode;
