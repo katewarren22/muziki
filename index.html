@@ -21,6 +21,7 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .search-suggestions button:hover,.search-suggestions button[aria-selected="true"]{background:#1E2A3A}
 .search-suggestions small{color:#b3b3b3;white-space:nowrap}
 .search-view-header{display:none}
+.search-account-orbit{flex:none;width:26px;height:26px;padding:0;border:1px solid #c5c5c5;border-radius:50%;background:transparent;cursor:pointer}
 .search-entry{display:flex;align-items:center;gap:8px;flex:1;min-width:280px}
 .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .search-field{flex:1;min-width:0}
@@ -30,6 +31,15 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .app-shell.view-search .main>:not(.top):not(.search-discovery){display:none!important}
 .app-shell.view-search .top .top-actions{display:none}
 .app-shell.view-search .search-view-header,.app-shell.view-search .search-discovery{display:block}
+.app-shell.view-search .sidebar{display:none}
+.app-shell.view-search .main{display:flex;flex-direction:column;align-items:center;padding:28px 24px 130px;background:#08090b}
+.app-shell.view-search .top{display:grid;grid-template-columns:1fr;gap:20px;width:min(100%,560px);margin-bottom:22px}
+.app-shell.view-search .search-view-header{display:flex;align-items:center;justify-content:space-between}
+.app-shell.view-search .search-view-header h1{font-size:28px}
+.app-shell.view-search .search-entry{width:100%;min-width:0}
+.app-shell.view-search .search-type{display:none}
+.app-shell.view-search .search-discovery{width:min(100%,560px)}
+.app-shell.view-search .search-category-card{min-height:110px}
 .app-shell.view-results .main>:not(.top):not(#pageTitle):not(#searchStatus):not(#songs){display:none!important}
 .app-shell.view-results .top .top-actions{display:none}
 .app-shell.view-results .search-view-header{display:none}
@@ -131,6 +141,7 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .player-queue-copy strong{font-size:13px}
 .player-queue-copy span{margin-top:4px;color:#b3b3b3;font-size:12px}
 .player-queue-empty{padding:18px 4px;color:#b3b3b3;text-align:center}
+.mobile-bottom-nav{display:none}
 .notif{position:fixed;top:auto;right:auto;bottom:110px;left:50%;transform:translateX(-50%);background:#16233A;border:1px solid #33445a;color:#fff;padding:12px 16px;border-radius:12px;font-weight:bold;z-index:200;display:none;max-width:min(320px,calc(100vw - 30px))}
 .badge{background:#00C2FF;color:#000;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:bold}
 body.mp3-only #ytPlayer{display:none !important}
@@ -226,7 +237,7 @@ body.light .comment-box p{color:#333}
   .app-shell.view-search .top{display:grid;grid-template-columns:1fr;gap:19px;margin-bottom:23px}
   .app-shell.view-search .search-view-header{display:flex;align-items:center;justify-content:space-between}
   .search-view-header h1{font-size:26px}
-  .search-account-orbit{width:24px;height:24px;border:1px solid #c5c5c5;border-radius:50%}
+  .search-account-orbit{width:24px;height:24px;padding:0;border:1px solid #c5c5c5;border-radius:50%;background:transparent;cursor:pointer}
   .app-shell.view-search .search-entry{width:100%;min-width:0}
   .app-shell.view-search .search-field{min-width:0}
   .app-shell.view-search .search-type{display:none}
@@ -382,7 +393,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 
 <div class="main">
   <div class="top">
-      <div class="search-view-header"><h1>Search</h1><span class="search-account-orbit" aria-hidden="true"></span></div>
+      <div class="search-view-header"><h1>Search</h1><button class="search-account-orbit" type="button" aria-label="Back to music" onclick="setAppView('listen')"></button></div>
       <div class="search-entry">
         <select id="searchType" class="search-type" aria-label="Search category" onchange="updateSearchSuggestions()">
           <option value="all">All music</option>
@@ -392,13 +403,14 @@ body.light .playlist-modal-box{background:#fff;color:#111}
           <option value="genre">Genres</option>
         </select>
         <div class="search-field">
-          <input id="searchInput" type="search" role="combobox" aria-label="Search music" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchSuggestions" autocomplete="off" placeholder="Artists, Songs, Albums, Genres, and More" oninput="updateSearchSuggestions()" onfocus="updateSearchSuggestions()" onkeydown="handleSearchKeydown(event)">
+          <input id="searchInput" type="search" role="combobox" aria-label="Search music" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchSuggestions" autocomplete="off" placeholder="Artists, Songs, Albums, Genres, and More" oninput="updateSearchSuggestions()" onfocus="if(!document.getElementById('appShell').classList.contains('view-search'))setAppView('search');updateSearchSuggestions()" onkeydown="handleSearchKeydown(event)">
           <button class="search-submit" type="button" aria-label="Search" onclick="youtubeSearch()">⌕</button>
           <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
         </div>
       </div>
       <div class="top-actions">
         <button class="btn2" onclick="searchLyricsFromInput()">🎤 Lyrics</button>
+        <button class="btn2" type="button" onclick="setAppView('search')">⌕ Search</button>
         <button class="btn-shuffle" onclick="shuffleSongs()">🔀 Shuffle Mix</button>
         <button class="btn2" onclick="toggleTheme()" id="themeBtnTop">☀️ Light Mode</button>
         <button class="btn2" onclick="loadTrendingUganda()">🇺🇬 Trending UG</button>
@@ -644,29 +656,39 @@ updatePlayerLikeButton();
 
 const searchTypeLabels={all:'All music',song:'Songs',artist:'Artists',album:'Albums',genre:'Genres'};
 const searchTypeTitleLabels={all:'Music',song:'Song',artist:'Artist',album:'Album',genre:'Genre'};
-const frequentSearchTerms=['Eddy Kenzo','Azawi','Fik Fameica','Sheebah'];
+const fallbackFrequentSearchTerms=['Eddy Kenzo','Azawi','Fik Fameica','Sheebah'];
 function renderFrequentSearches(){
   const container=document.getElementById('frequentSearches');
   if(!container)return;
   container.replaceChildren();
-  frequentSearchTerms.forEach(term=>{
-    const matchingTrack=tracks.find(track=>track.artist&&track.artist.toLowerCase().includes(term.toLowerCase()));
+  const seenArtists=new Set();
+  const trendingArtists=tracks.filter(track=>track.genre==='Uganda MP3'&&track.artist).filter(track=>{
+    const key=track.artist.toLowerCase();
+    if(seenArtists.has(key))return false;
+    seenArtists.add(key);
+    return true;
+  }).slice(0,4).map(track=>({name:track.artist,track}));
+  const frequentItems=trendingArtists.length?trendingArtists:fallbackFrequentSearchTerms.map(term=>({
+    name:term,
+    track:tracks.find(track=>track.artist&&track.artist.toLowerCase().includes(term.toLowerCase()))
+  }));
+  frequentItems.forEach(({name,track})=>{
     const item=document.createElement('button');
     item.type='button';
     item.className='search-frequent-item';
-    item.setAttribute('aria-label','Search artists for '+term);
+    item.setAttribute('aria-label','Search artists for '+name);
     const avatar=document.createElement('span');
     avatar.className='search-frequent-avatar';
-    if(matchingTrack){
+    if(track){
       const artwork=document.createElement('img');
-      artwork.src=thumb(matchingTrack);
+      artwork.src=thumb(track);
       artwork.alt='';
       avatar.appendChild(artwork);
-    }else avatar.innerText=term.slice(0,1).toUpperCase();
+    }else avatar.innerText=name.slice(0,1).toUpperCase();
     const label=document.createElement('strong');
-    label.innerText=term;
+    label.innerText=name;
     item.append(avatar,label);
-    item.addEventListener('click',()=>youtubeSearch(term,'artist'));
+    item.addEventListener('click',()=>youtubeSearch(name,'artist'));
     container.appendChild(item);
   });
 }
@@ -898,6 +920,7 @@ async function loadTrendingUganda(mode='music'){
       if(existing){if(!existing.channelId)existing.channelId=r.channelId}
       else tracks.push(r);
     });
+    renderFrequentSearches();
     document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' MP3 Songs • Mixed! • '+new Date().toLocaleTimeString();
     render(results);
     showToast('🇺🇬 Shuffled! '+results.length+' songs mixed!');
