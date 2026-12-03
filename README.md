@@ -40,3 +40,7 @@ create policy "Users can update their own playlists"
 Users must sign in before the app is shown. Playlists are stored in Supabase and protected by row-level security so a user can only access their own playlists. Search, playback, lyrics, and playlist features also require an internet connection.
 
 The app automatically creates a **Liked Songs** playlist for each signed-in user. Liking or unliking a song updates that playlist, and the selection is preserved across sessions.
+
+## Monthly artist listeners
+
+Run [`artist_monthly_listeners.sql`](./artist_monthly_listeners.sql) in the Supabase SQL Editor to enable Muziki's own listener counts. The app records a listener when a signed-in user starts playback. Each account counts once per YouTube artist channel in a rolling 30-day window; replaying updates the activity date without increasing the count. The activity table is not directly readable by app users—the count is returned by a restricted database function.
