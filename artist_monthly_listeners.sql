@@ -10,6 +10,7 @@ create index if not exists artist_listener_activity_recent_idx
 
 alter table public.artist_listener_activity enable row level security;
 revoke all on table public.artist_listener_activity from anon, authenticated;
+grant usage on schema public to authenticated;
 
 create or replace function public.record_artist_listen(p_channel_id text)
 returns void
@@ -68,3 +69,5 @@ revoke all on function public.record_artist_listen(text) from public, anon, auth
 revoke all on function public.get_artist_monthly_listeners(text) from public, anon, authenticated;
 grant execute on function public.record_artist_listen(text) to authenticated;
 grant execute on function public.get_artist_monthly_listeners(text) to authenticated;
+
+notify pgrst, 'reload schema';
