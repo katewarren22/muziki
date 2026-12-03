@@ -162,7 +162,10 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <h3>📚 My Library</h3>
     <div id="playlistItemsMain" class="playlist-items"></div>
     <div id="libraryPlaylistDetail" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #33445a">
-      <h4 id="libraryPlaylistTitle"></h4>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h4 id="libraryPlaylistTitle"></h4>
+        <button class="btn2" type="button" onclick="closeLibraryPlaylistDetail()">Close</button>
+      </div>
       <p id="libraryPlaylistStatus" style="font-size:12px;color:#b3b3b3;padding:6px 0"></p>
       <div id="libraryPlaylistSongs" class="grid"></div>
     </div>
@@ -245,7 +248,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 <script>
 const SUPABASE_URL = "https://bzepsxlzsspcmrajwufm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_r0BxuLV9wYIDoWVDeI74jA_WsBLGysx";
-let supabaseClient = null, currentUser = null, playlists = [], activePlaylistId = null, pendingTrackIndex = null;
+let supabaseClient = null, currentUser = null, playlists = [], activePlaylistId = null, activePlaylistInLibrary = false, pendingTrackIndex = null;
 const LIKED_PLAYLIST_NAME = 'Liked Songs';
 let likeSavePending = false;
 let authMode = 'signin';
@@ -513,6 +516,8 @@ function showSignedOutScreen(){
   currentUser=null;
   playlists=[];
   activePlaylistId=null;
+  activePlaylistInLibrary=false;
+  document.getElementById('libraryPlaylistDetail').hidden=true;
   if(player)player.stopVideo();
   tracks=defaultTracks.slice();
   liked=new Set();
@@ -609,7 +614,7 @@ async function createPlaylist(name,track){
     playlists.push({...data,tracks:savedTrack?[track]:[]});
     renderPlaylistItems();
     document.getElementById('playlistStatus').innerText='';
-    if(track)openPlaylist(data.id);
+    if(track)openPlaylist(data.id,activePlaylistInLibrary);
     showToast(track?'✅ Playlist created and song added':'✅ Playlist created');
     return true;
   }catch(error){showToast('❌ Could not create playlist: '+error.message);return false}
@@ -660,7 +665,7 @@ async function addTrackToPlaylist(playlistId){
     if(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error);return}
     playlist.tracks.push(track);
     renderPlaylistItems();
-    openPlaylist(playlist.id);
+    openPlaylist(playlist.id,activePlaylistInLibrary);
     closePlaylistPicker();
     showToast('✅ Added to '+playlist.name);
   }catch(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error)}
@@ -669,6 +674,7 @@ function openPlaylist(playlistId,inLibrary=false){
   const playlist=playlists.find(item=>item.id===playlistId);
   if(!playlist)return;
   activePlaylistId=playlistId;
+  activePlaylistInLibrary=inLibrary;
   const libraryDetail=document.getElementById('libraryPlaylistDetail');
   if(inLibrary){
     libraryDetail.hidden=false;
@@ -683,6 +689,11 @@ function openPlaylist(playlistId,inLibrary=false){
   document.getElementById('searchStatus').innerText=playlist.tracks.length?playlist.tracks.length+' songs in this playlist':'This playlist is empty. Add songs from the library.';
   render(playlist.tracks);
   document.getElementById('pageTitle').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeLibraryPlaylistDetail(){
+  document.getElementById('libraryPlaylistDetail').hidden=true;
+  activePlaylistId=null;
+  activePlaylistInLibrary=false;
 }
 function loadYouTubeIframeAPI(){
   if(window.location.protocol==='file:')return;
@@ -796,7 +807,7 @@ async function likeCurrent(){
     if(error)throw error;
     likedPlaylist.tracks=[...liked].map(index=>tracks[index]).filter(Boolean);
     renderPlaylistItems();
-    if(activePlaylistId===likedPlaylist.id)openPlaylist(likedPlaylist.id);
+    if(activePlaylistId===likedPlaylist.id)openPlaylist(likedPlaylist.id,activePlaylistInLibrary);
     showToast(wasLiked?'Removed from Liked Songs':'Added to Liked Songs');
   }catch(error){
     if(wasLiked)liked.add(trackIndex);
