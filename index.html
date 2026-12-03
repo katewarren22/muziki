@@ -199,6 +199,48 @@ body.light .playlist-modal-box{background:#fff;color:#111}
   </div>
 </div>
 
+<div id="artistProfileModal" class="artist-profile-modal" hidden role="dialog" aria-modal="true" aria-labelledby="artistProfileName" tabindex="-1" onclick="if(event.target===this) closeArtistProfile()">
+  <div class="artist-profile-panel">
+    <div class="artist-profile-head">
+      <div class="artist-profile-identity">
+        <img id="artistProfileImage" class="artist-profile-avatar" alt="">
+        <div>
+          <h2 id="artistProfileName">Artist</h2>
+          <a id="artistProfileChannel" class="artist-profile-channel" target="_blank" rel="noopener noreferrer" hidden>Open YouTube channel</a>
+        </div>
+      </div>
+      <button class="btn2 artist-profile-close" type="button" onclick="closeArtistProfile()">Close</button>
+    </div>
+    <p id="artistProfileStatus" class="artist-profile-status" role="status" aria-live="polite"></p>
+    <section class="artist-profile-section">
+      <h3>Biography</h3>
+      <p id="artistProfileBio" class="artist-profile-bio"></p>
+    </section>
+    <div class="artist-profile-stats">
+      <div class="artist-profile-stat"><strong id="artistProfileSubscribers">—</strong><span>YouTube subscribers</span></div>
+      <div class="artist-profile-stat"><strong>Unavailable</strong><span>Monthly listeners (not provided by YouTube)</span></div>
+      <div class="artist-profile-stat"><strong id="artistProfileViews">—</strong><span>Channel views</span></div>
+      <div class="artist-profile-stat"><strong id="artistProfileVideoCount">—</strong><span>Uploaded videos</span></div>
+    </div>
+    <section class="artist-profile-section">
+      <h3>Social links</h3>
+      <div id="artistProfileSocials" class="artist-social-links"></div>
+    </section>
+    <section class="artist-profile-section">
+      <h3>Albums</h3>
+      <div id="artistProfileAlbums" class="artist-media-grid"></div>
+    </section>
+    <section class="artist-profile-section">
+      <h3>Songs</h3>
+      <div id="artistProfileSongs" class="artist-media-grid"></div>
+    </section>
+    <section class="artist-profile-section">
+      <h3>Music videos</h3>
+      <div id="artistProfileVideos" class="artist-media-grid"></div>
+    </section>
+  </div>
+</div>
+
 <div class="sidebar">
   <h2>MUZIKI.COM ▶️</h2><small>MP3 + Shuffle • Uganda 🇺🇬</small>
   <div style="margin-top:16px;padding:10px;background:#16233A;border-radius:10px">
@@ -435,7 +477,7 @@ function render(list,containerId='songs'){
   list.forEach((t,idx)=>{
     let globalIdx=tracks.findIndex(track=>track.yt===t.yt); let heart=liked.has(globalIdx)?'❤️':'♡';
     let rank = `<div class="rank-badge">#${idx+1}</div>`;
-    songsContainer.innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p>🎤 ${t.artist}</p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
+    songsContainer.innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p><button class="artist-link" type="button" onclick="openArtistProfile(${globalIdx})">🎤 ${t.artist}</button></p><p>${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
   });
   document.getElementById('likeCount').innerText=liked.size;
   updateUpcomingTrack();
@@ -633,6 +675,7 @@ async function loadTrendingUganda(mode='music'){
     let results=data.items.map(item=>({
       title: item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist: item.snippet.channelTitle,
+      channelId:item.snippet.channelId,
       genre:"Uganda MP3",
       yt: item.id.videoId,
       thumb: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url,
@@ -644,7 +687,11 @@ async function loadTrendingUganda(mode='music'){
     shuffleArray(results); // Mix the rest randomly
     results.unshift(top1); // Put #1 back
     // ===========================================
-    results.forEach(r=>{ if(!tracks.find(t=>t.yt==r.yt)) tracks.push(r) });
+    results.forEach(r=>{
+      const existing=tracks.find(t=>t.yt===r.yt);
+      if(existing){if(!existing.channelId)existing.channelId=r.channelId}
+      else tracks.push(r);
+    });
     document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' MP3 Songs • Mixed! • '+new Date().toLocaleTimeString();
     render(results);
     showToast('🇺🇬 Shuffled! '+results.length+' songs mixed!');
@@ -685,12 +732,17 @@ async function youtubeSearch(preset,searchType){
     const results=data.items.map(item=>({
       title:item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist:item.snippet.channelTitle,
+      channelId:item.snippet.channelId,
       genre:selectedType==='genre'?q:'Music',
       yt:item.id.videoId,
       thumb:item.snippet.thumbnails.high?.url||item.snippet.thumbnails.medium?.url||'',
       plays:0
     }));
-    results.forEach(r=>{if(!tracks.find(t=>t.yt==r.yt)) tracks.push(r)});
+    results.forEach(r=>{
+      const existing=tracks.find(t=>t.yt===r.yt);
+      if(existing){if(!existing.channelId)existing.channelId=r.channelId}
+      else tracks.push(r);
+    });
     shuffleArray(results);
     document.getElementById('searchStatus').innerText='✅ Found '+results.length+' music results for "'+q+'".';
     render(results);
@@ -702,6 +754,191 @@ async function youtubeSearch(preset,searchType){
 function quickSearch(q){
   document.getElementById('searchType').value='all';
   youtubeSearch(q);
+}
+let artistProfileRequestId=0,artistProfileReturnFocus=null;
+function formatArtistStat(value){
+  if(value===undefined||value===null||value==='')return '—';
+  const count=Number(value);
+  return Number.isFinite(count)?new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(count):'—';
+}
+async function fetchYouTubeData(resource,parameters){
+  const query=new URLSearchParams({...parameters,key:API_KEY});
+  const response=await fetch('https://www.googleapis.com/youtube/v3/'+resource+'?'+query);
+  const data=await response.json();
+  if(!response.ok||data.error)throw new Error(data.error?.message||'YouTube request failed (HTTP '+response.status+').');
+  return data;
+}
+function getArtistSocialLinks(description){
+  const networks=[
+    {domain:'instagram.com',label:'Instagram'},
+    {domain:'facebook.com',label:'Facebook'},
+    {domain:'x.com',label:'X'},
+    {domain:'twitter.com',label:'X / Twitter'},
+    {domain:'tiktok.com',label:'TikTok'},
+    {domain:'spotify.com',label:'Spotify'},
+    {domain:'soundcloud.com',label:'SoundCloud'},
+    {domain:'audiomack.com',label:'Audiomack'},
+    {domain:'bandcamp.com',label:'Bandcamp'},
+    {domain:'boomplay.com',label:'Boomplay'}
+  ];
+  const links=[];
+  const urls=description.match(/https?:\/\/[^\s<>"']+/g)||[];
+  urls.forEach(value=>{
+    const cleaned=value.replace(/[),.;!?]+$/,'');
+    const match=cleaned.match(/^https:\/\/((?:[a-z0-9-]+\.)*[a-z0-9-]+)(?:\/|[?#]|$)/i);
+    if(!match)return;
+    const hostname=match[1].toLowerCase();
+    const network=networks.find(item=>hostname===item.domain||hostname.endsWith('.'+item.domain));
+    if(network&&!links.some(link=>link.href===cleaned))links.push({href:cleaned,label:network.label});
+  });
+  return links;
+}
+function renderArtistSocials(description){
+  const container=document.getElementById('artistProfileSocials');
+  container.replaceChildren();
+  const links=getArtistSocialLinks(description);
+  if(!links.length){
+    const empty=document.createElement('span');
+    empty.className='artist-media-empty';
+    empty.innerText='No supported social links found in this channel description.';
+    container.appendChild(empty);
+    return;
+  }
+  links.forEach(item=>{
+    const link=document.createElement('a');
+    link.href=item.href;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.innerText=item.label;
+    container.appendChild(link);
+  });
+}
+function renderArtistMedia(containerId,items,emptyMessage){
+  const container=document.getElementById(containerId);
+  container.replaceChildren();
+  if(!items.length){
+    const empty=document.createElement('p');
+    empty.className='artist-media-empty';
+    empty.innerText=emptyMessage;
+    container.appendChild(empty);
+    return;
+  }
+  items.forEach(item=>{
+    const card=document.createElement('article');
+    card.className='artist-media-item';
+    const link=document.createElement('a');
+    link.href='https://www.youtube.com/watch?v='+encodeURIComponent(item.id);
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    const image=document.createElement('img');
+    image.src=item.thumbnail||'https://i.ytimg.com/vi/'+encodeURIComponent(item.id)+'/mqdefault.jpg';
+    image.alt='';
+    image.loading='lazy';
+    const title=document.createElement('span');
+    title.innerText=item.title;
+    link.append(image,title);
+    card.appendChild(link);
+    container.appendChild(card);
+  });
+}
+function closeArtistProfile(){
+  artistProfileRequestId++;
+  document.getElementById('artistProfileModal').hidden=true;
+  if(artistProfileReturnFocus&&artistProfileReturnFocus.isConnected)artistProfileReturnFocus.focus();
+}
+async function openArtistProfile(trackIndex){
+  const track=tracks[trackIndex];
+  if(!track){showToast('❌ Artist profile is unavailable.');return}
+  const requestId=++artistProfileRequestId;
+  const modal=document.getElementById('artistProfileModal');
+  artistProfileReturnFocus=document.activeElement;
+  modal.hidden=false;
+  modal.focus();
+  document.getElementById('artistProfileName').innerText=track.artist||'Unknown artist';
+  document.getElementById('artistProfileImage').src=track.thumb||thumb(track);
+  document.getElementById('artistProfileImage').alt=(track.artist||'Artist')+' profile photo';
+  document.getElementById('artistProfileChannel').hidden=true;
+  document.getElementById('artistProfileStatus').innerText='Loading artist profile and recent YouTube uploads...';
+  document.getElementById('artistProfileBio').innerText='';
+  document.getElementById('artistProfileSubscribers').innerText='—';
+  document.getElementById('artistProfileViews').innerText='—';
+  document.getElementById('artistProfileVideoCount').innerText='—';
+  renderArtistSocials('');
+  renderArtistMedia('artistProfileAlbums',[],'Album uploads will appear here when identified.');
+  renderArtistMedia('artistProfileSongs',[],'Loading recent songs...');
+  renderArtistMedia('artistProfileVideos',[],'Loading recent music videos...');
+  try{
+    let channelId=track.channelId;
+    if(!channelId){
+      const channelSearch=await fetchYouTubeData('search',{part:'snippet',type:'channel',maxResults:'1',q:track.artist});
+      if(requestId!==artistProfileRequestId)return;
+      channelId=channelSearch.items?.[0]?.id?.channelId;
+      if(!channelId)throw new Error('No YouTube channel found for '+track.artist+'.');
+      track.channelId=channelId;
+    }
+    const channelData=await fetchYouTubeData('channels',{part:'snippet,statistics,contentDetails',id:channelId});
+    const channel=channelData.items?.[0];
+    if(!channel)throw new Error('The YouTube channel profile could not be found.');
+    if(requestId!==artistProfileRequestId)return;
+    const snippet=channel.snippet||{};
+    const statistics=channel.statistics||{};
+    const thumbnails=snippet.thumbnails||{};
+    document.getElementById('artistProfileName').innerText=snippet.title||track.artist||'Unknown artist';
+    document.getElementById('artistProfileImage').src=thumbnails.high?.url||thumbnails.medium?.url||track.thumb||thumb(track);
+    document.getElementById('artistProfileImage').alt=(snippet.title||track.artist||'Artist')+' profile photo';
+    document.getElementById('artistProfileBio').innerText=snippet.description||'No biography is available in this YouTube channel profile.';
+    document.getElementById('artistProfileSubscribers').innerText=statistics.hiddenSubscriberCount?'Hidden':formatArtistStat(statistics.subscriberCount);
+    document.getElementById('artistProfileViews').innerText=formatArtistStat(statistics.viewCount);
+    document.getElementById('artistProfileVideoCount').innerText=formatArtistStat(statistics.videoCount);
+    renderArtistSocials(snippet.description||'');
+    const channelLink=document.getElementById('artistProfileChannel');
+    channelLink.href='https://www.youtube.com/channel/'+encodeURIComponent(channelId);
+    channelLink.hidden=false;
+    const uploadsId=channel.contentDetails?.relatedPlaylists?.uploads;
+    if(!uploadsId){
+      document.getElementById('artistProfileStatus').innerText='Channel profile loaded. YouTube did not provide an uploads playlist.';
+      renderArtistMedia('artistProfileSongs',[],'No recent songs are available.');
+      renderArtistMedia('artistProfileVideos',[],'No recent music videos are available.');
+      return;
+    }
+    const uploads=await fetchYouTubeData('playlistItems',{part:'snippet,contentDetails',playlistId:uploadsId,maxResults:'50'});
+    if(requestId!==artistProfileRequestId)return;
+    const uploadItems=(uploads.items||[]).filter(item=>item.contentDetails?.videoId);
+    if(!uploadItems.length){
+      document.getElementById('artistProfileStatus').innerText='Channel profile loaded. No public uploads were found.';
+      renderArtistMedia('artistProfileSongs',[],'No public song uploads found.');
+      renderArtistMedia('artistProfileVideos',[],'No public music videos found.');
+      return;
+    }
+    const videoData=await fetchYouTubeData('videos',{part:'snippet',id:uploadItems.map(item=>item.contentDetails.videoId).join(',')});
+    if(requestId!==artistProfileRequestId)return;
+    const videoDetails=new Map((videoData.items||[]).map(item=>[item.id,item]));
+    const musicUploads=uploadItems.map(item=>{
+      const id=item.contentDetails.videoId;
+      const details=videoDetails.get(id);
+      if(!details||details.snippet?.categoryId!=='10')return null;
+      const videoSnippet=details.snippet;
+      const title=videoSnippet.title||item.snippet?.title||'Untitled upload';
+      return {
+        id,
+        title,
+        description:videoSnippet.description||'',
+        thumbnail:videoSnippet.thumbnails?.high?.url||videoSnippet.thumbnails?.medium?.url||item.snippet?.thumbnails?.medium?.url||'',
+        isAlbum:/\b(full\s+)?album\b|\balbum\s+(mix|compilation)\b/i.test(title),
+        isMusicVideo:/\b(official\s+)?(music\s+)?video\b|\bofficial\s+mv\b/i.test(title+' '+(videoSnippet.description||''))
+      };
+    }).filter(Boolean);
+    const albums=musicUploads.filter(item=>item.isAlbum);
+    const songs=musicUploads.filter(item=>!item.isAlbum&&!item.isMusicVideo);
+    const videos=musicUploads.filter(item=>!item.isAlbum&&item.isMusicVideo);
+    renderArtistMedia('artistProfileAlbums',albums,'No album uploads identified in the latest 50 channel uploads.');
+    renderArtistMedia('artistProfileSongs',songs,'No recent song uploads found in the latest 50 channel uploads.');
+    renderArtistMedia('artistProfileVideos',videos,'No recent music videos identified in the latest 50 channel uploads.');
+    document.getElementById('artistProfileStatus').innerText='Profile and latest '+uploadItems.length+' channel uploads loaded from YouTube.';
+  }catch(error){
+    if(requestId!==artistProfileRequestId)return;
+    document.getElementById('artistProfileStatus').innerText='Could not load the complete artist profile: '+error.message;
+  }
 }
 function showAll(){document.getElementById('pageTitle').innerText='🏠 My Songs'; render(tracks)}
 function showLiked(){document.getElementById('pageTitle').innerText='❤️ Liked'; render(tracks.filter((t,ix)=>liked.has(ix)))}
@@ -794,8 +1031,11 @@ async function loadPlaylists(){
       ...playlist,
       tracks:(playlist.tracks||[]).map(savedTrack=>{
         let existing=tracks.find(track=>track.yt===savedTrack.yt);
-        if(existing)return existing;
-        const restored={title:savedTrack.title||'Unknown song',artist:savedTrack.artist||'Unknown artist',genre:savedTrack.genre||'Playlist',yt:savedTrack.yt,thumb:savedTrack.thumb||'',plays:Number(savedTrack.plays)||0};
+        if(existing){
+          if(!existing.channelId&&savedTrack.channelId)existing.channelId=savedTrack.channelId;
+          return existing;
+        }
+        const restored={title:savedTrack.title||'Unknown song',artist:savedTrack.artist||'Unknown artist',channelId:savedTrack.channelId||'',genre:savedTrack.genre||'Playlist',yt:savedTrack.yt,thumb:savedTrack.thumb||'',plays:Number(savedTrack.plays)||0};
         tracks.push(restored);
         return restored;
       }).filter(track=>track.yt)
@@ -834,7 +1074,7 @@ async function createPlaylist(name,track){
   const cleanName=name.trim();
   if(!cleanName){showToast('❌ Enter a playlist name');return false}
   if(!currentUser || !supabaseClient){showToast('❌ Please log in to create a playlist');return false}
-  const savedTrack=track?{title:track.title,artist:track.artist,genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}:null;
+  const savedTrack=track?{title:track.title,artist:track.artist,channelId:track.channelId||'',genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}:null;
   try{
     const {data,error}=await supabaseClient.from('playlists').insert({
       user_id:currentUser.id,
@@ -890,7 +1130,7 @@ async function addTrackToPlaylist(playlistId){
   showToast('Adding '+(track?track.title:'song')+'...');
   if(!playlist||!track){showToast('❌ No song selected. Try again.');return}
   if(playlist.tracks.some(item=>item.yt===track.yt)){showToast('This song is already in that playlist.');closePlaylistPicker();return}
-  const savedTracks=[...playlist.tracks.map(item=>({title:item.title,artist:item.artist,genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0})),{title:track.title,artist:track.artist,genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}];
+  const savedTracks=[...playlist.tracks.map(item=>({title:item.title,artist:item.artist,channelId:item.channelId||'',genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0})),{title:track.title,artist:track.artist,channelId:track.channelId||'',genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}];
   try{
     const {error}=await supabaseClient.from('playlists').update({tracks:savedTracks}).eq('id',playlist.id).eq('user_id',currentUser.id);
     if(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error);return}
@@ -1095,7 +1335,7 @@ async function likeCurrent(){
   likeSavePending=true;
   try{
     const savedTracks=[...liked].map(index=>tracks[index]).filter(Boolean).map(item=>({
-      title:item.title,artist:item.artist,genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0
+      title:item.title,artist:item.artist,channelId:item.channelId||'',genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0
     }));
     const {error}=await supabaseClient.from('playlists').update({tracks:savedTracks}).eq('id',likedPlaylist.id).eq('user_id',currentUser.id);
     if(error)throw error;
@@ -1118,6 +1358,9 @@ document.getElementById('seekBar').addEventListener('change',event=>{
 });
 document.addEventListener('click',event=>{
   if(!event.target.closest('.search-field'))closeSearchSuggestions();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!document.getElementById('artistProfileModal').hidden)closeArtistProfile();
 });
 window.addEventListener('load', ()=>{ initializeAuth(); loadYouTubeIframeAPI(); });
 setInterval(updatePlaybackProgress,1000);
