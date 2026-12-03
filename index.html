@@ -218,7 +218,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     </section>
     <div class="artist-profile-stats">
       <div class="artist-profile-stat"><strong id="artistProfileSubscribers">—</strong><span>YouTube subscribers</span></div>
-      <div class="artist-profile-stat"><strong>Unavailable</strong><span>Monthly listeners (not provided by YouTube)</span></div>
+      <div class="artist-profile-stat"><strong id="artistProfileMonthlyListeners">—</strong><span>Muziki listeners • last 30 days</span></div>
       <div class="artist-profile-stat"><strong id="artistProfileViews">—</strong><span>Channel views</span></div>
       <div class="artist-profile-stat"><strong id="artistProfileVideoCount">—</strong><span>Uploaded videos</span></div>
     </div>
@@ -409,6 +409,7 @@ const defaultTracks=tracks.slice();
 let liked=new Set(), i=0, player=null, playerReady=false, pendingPlayIndex=null, isPlaying=false, currentList=tracks, queuedNextTrack=null;
 let searchSuggestionItems=[],activeSearchSuggestion=-1;
 let mp3Only = true;
+let artistListenerRequests=new Set(),artistListenerLastRecordedAt=new Map(),activeArtistProfileChannelId=null;
 document.body.classList.add('mp3-only');
 
 // ===== V5 SHUFFLE MIX =====
@@ -768,6 +769,55 @@ async function fetchYouTubeData(resource,parameters){
   if(!response.ok||data.error)throw new Error(data.error?.message||'YouTube request failed (HTTP '+response.status+').');
   return data;
 }
+async function loadArtistMonthlyListeners(channelId){
+  if(!currentUser||!supabaseClient)throw new Error('Sign in to view Muziki listener counts.');
+  const {data,error}=await supabaseClient.rpc('get_artist_monthly_listeners',{p_channel_id:channelId});
+  if(error)throw error;
+  const count=Number(data);
+  if(!Number.isSafeInteger(count)||count<0)throw new Error('The listener count returned an invalid value.');
+  return count;
+}
+async function recordArtistListen(track=tracks[i]){
+  if(!currentUser||!supabaseClient||!track?.yt)return;
+  const userId=currentUser.id;
+  const requestKey=userId+':'+track.yt;
+  if(artistListenerRequests.has(requestKey))return;
+  artistListenerRequests.add(requestKey);
+  try{
+    let channelId=track.channelId;
+    if(!channelId){
+      const videoData=await fetchYouTubeData('videos',{part:'snippet',id:track.yt});
+      channelId=videoData.items?.[0]?.snippet?.channelId;
+      if(!channelId)throw new Error('Could not resolve the artist channel for this song.');
+      track.channelId=channelId;
+    }
+    if(currentUser?.id!==userId)return;
+    const artistKey=userId+':'+channelId;
+    const lastRecordedAt=artistListenerLastRecordedAt.get(artistKey)||0;
+    if(Date.now()-lastRecordedAt<60000)return;
+    const {error}=await supabaseClient.rpc('record_artist_listen',{p_channel_id:channelId});
+    if(error)throw error;
+    artistListenerLastRecordedAt.set(artistKey,Date.now());
+    if(activeArtistProfileChannelId===channelId&&!document.getElementById('artistProfileModal').hidden){
+      try{
+        const count=await loadArtistMonthlyListeners(channelId);
+        if(currentUser?.id===userId&&activeArtistProfileChannelId===channelId){
+          document.getElementById('artistProfileMonthlyListeners').innerText=count.toLocaleString();
+        }
+      }catch(error){
+        if(currentUser?.id===userId&&activeArtistProfileChannelId===channelId){
+          document.getElementById('artistProfileMonthlyListeners').innerText='Unavailable';
+          document.getElementById('artistProfileStatus').innerText='Could not refresh monthly listeners: '+error.message;
+        }
+      }
+    }
+  }catch(error){
+    console.error('ARTIST LISTENER UPDATE ERROR:',error);
+    if(currentUser?.id===userId)showToast('❌ Could not update monthly listeners: '+error.message);
+  }finally{
+    artistListenerRequests.delete(requestKey);
+  }
+}
 function getArtistSocialLinks(description){
   const networks=[
     {domain:'instagram.com',label:'Instagram'},
@@ -843,6 +893,7 @@ function renderArtistMedia(containerId,items,emptyMessage){
 }
 function closeArtistProfile(){
   artistProfileRequestId++;
+  activeArtistProfileChannelId=null;
   document.getElementById('artistProfileModal').hidden=true;
   if(artistProfileReturnFocus&&artistProfileReturnFocus.isConnected)artistProfileReturnFocus.focus();
 }
@@ -851,6 +902,8 @@ async function openArtistProfile(trackIndex){
   if(!track){showToast('❌ Artist profile is unavailable.');return}
   const requestId=++artistProfileRequestId;
   const modal=document.getElementById('artistProfileModal');
+  activeArtistProfileChannelId=null;
+  let monthlyListenerWarning='';
   artistProfileReturnFocus=document.activeElement;
   modal.hidden=false;
   modal.focus();
@@ -861,6 +914,7 @@ async function openArtistProfile(trackIndex){
   document.getElementById('artistProfileStatus').innerText='Loading artist profile and recent YouTube uploads...';
   document.getElementById('artistProfileBio').innerText='';
   document.getElementById('artistProfileSubscribers').innerText='—';
+  document.getElementById('artistProfileMonthlyListeners').innerText='—';
   document.getElementById('artistProfileViews').innerText='—';
   document.getElementById('artistProfileVideoCount').innerText='—';
   renderArtistSocials('');
@@ -894,9 +948,20 @@ async function openArtistProfile(trackIndex){
     const channelLink=document.getElementById('artistProfileChannel');
     channelLink.href='https://www.youtube.com/channel/'+encodeURIComponent(channelId);
     channelLink.hidden=false;
+    activeArtistProfileChannelId=channelId;
+    document.getElementById('artistProfileMonthlyListeners').innerText='Loading...';
+    try{
+      const monthlyListeners=await loadArtistMonthlyListeners(channelId);
+      if(requestId!==artistProfileRequestId)return;
+      document.getElementById('artistProfileMonthlyListeners').innerText=monthlyListeners.toLocaleString();
+    }catch(error){
+      if(requestId!==artistProfileRequestId)return;
+      document.getElementById('artistProfileMonthlyListeners').innerText='Unavailable';
+      monthlyListenerWarning=' Monthly listener count unavailable: '+error.message;
+    }
     const uploadsId=channel.contentDetails?.relatedPlaylists?.uploads;
     if(!uploadsId){
-      document.getElementById('artistProfileStatus').innerText='Channel profile loaded. YouTube did not provide an uploads playlist.';
+      document.getElementById('artistProfileStatus').innerText='Channel profile loaded. YouTube did not provide an uploads playlist.'+monthlyListenerWarning;
       renderArtistMedia('artistProfileSongs',[],'No recent songs are available.');
       renderArtistMedia('artistProfileVideos',[],'No recent music videos are available.');
       return;
@@ -905,7 +970,7 @@ async function openArtistProfile(trackIndex){
     if(requestId!==artistProfileRequestId)return;
     const uploadItems=(uploads.items||[]).filter(item=>item.contentDetails?.videoId);
     if(!uploadItems.length){
-      document.getElementById('artistProfileStatus').innerText='Channel profile loaded. No public uploads were found.';
+      document.getElementById('artistProfileStatus').innerText='Channel profile loaded. No public uploads were found.'+monthlyListenerWarning;
       renderArtistMedia('artistProfileSongs',[],'No public song uploads found.');
       renderArtistMedia('artistProfileVideos',[],'No public music videos found.');
       return;
@@ -934,10 +999,10 @@ async function openArtistProfile(trackIndex){
     renderArtistMedia('artistProfileAlbums',albums,'No album uploads identified in the latest 50 channel uploads.');
     renderArtistMedia('artistProfileSongs',songs,'No recent song uploads found in the latest 50 channel uploads.');
     renderArtistMedia('artistProfileVideos',videos,'No recent music videos identified in the latest 50 channel uploads.');
-    document.getElementById('artistProfileStatus').innerText='Profile and latest '+uploadItems.length+' channel uploads loaded from YouTube.';
+    document.getElementById('artistProfileStatus').innerText='Profile and latest '+uploadItems.length+' channel uploads loaded from YouTube.'+monthlyListenerWarning;
   }catch(error){
     if(requestId!==artistProfileRequestId)return;
-    document.getElementById('artistProfileStatus').innerText='Could not load the complete artist profile: '+error.message;
+    document.getElementById('artistProfileStatus').innerText='Could not load the complete artist profile: '+error.message+monthlyListenerWarning;
   }
 }
 function showAll(){document.getElementById('pageTitle').innerText='🏠 My Songs'; render(tracks)}
@@ -1253,7 +1318,12 @@ function onPlayerReady(){
 }
 function onState(e){
   if(e.data===YT.PlayerState.ENDED){next();return}
-  if(e.data===YT.PlayerState.PLAYING)isPlaying=true;
+  if(e.data===YT.PlayerState.PLAYING){
+    isPlaying=true;
+    const videoId=e.target.getVideoData()?.video_id;
+    const playingTrack=tracks.find(track=>track.yt===videoId);
+    if(playingTrack)recordArtistListen(playingTrack);
+  }
   if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.CUED)isPlaying=false;
   document.getElementById('playBtn').innerText=isPlaying?'⏸':'▶';
   document.getElementById('playBtn').setAttribute('aria-label',isPlaying?'Pause':'Play');
