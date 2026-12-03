@@ -10,7 +10,6 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .sidebar h2{color:#FF0000}.sidebar small{color:#b3b3b3}
 .sidebar p{padding:11px 0;color:#b3b3b3;cursor:pointer}.sidebar p:hover{color:#fff}
 .main{flex:1;background:linear-gradient(#0A1E33,#000);padding:20px;overflow:auto;padding-bottom:110px;transition:0.3s}
-body.player-expanded .main{padding-bottom:480px}
 .top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .top .search-field{position:relative;flex:1;min-width:230px}
 .top input{padding:12px 15px;border-radius:20px;border:none;flex:1;min-width:200px;outline:none;background:#1E2A3A;color:#fff}
@@ -49,18 +48,58 @@ body.player-expanded .main{padding-bottom:480px}
 .player button.player-expand{background:transparent;color:#b3b3b3;font-size:16px}
 .player button:hover{filter:brightness(1.15)}
 .player-progress{max-width:1100px;margin:7px auto 0;display:flex;align-items:center;gap:8px;color:#b3b3b3;font-size:11px;font-variant-numeric:tabular-nums}
-.player-progress input{width:100%;height:4px;accent-color:#FF0000;cursor:pointer}
+.player-progress span{flex:none;white-space:nowrap}
+.player-progress input{width:100%;min-width:0;flex:1;height:4px;accent-color:#FF0000;cursor:pointer}
+.player-card{max-width:1100px;margin:0 auto}
+.player-expanded-view{display:none}
 .player-extra{max-width:1100px;margin:10px auto 0}
 .player-queue{font-size:12px;color:#b3b3b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:8px}
 .player-queue b{color:#fff}
 #ytPlayer{width:100%;height:210px;border-radius:10px;margin-top:10px;overflow:hidden}
 .player:not(.expanded) #ytPlayer{display:none}
 .player:not(.expanded) .expanded-only{display:none}
-.player.expanded{padding-top:12px;padding-bottom:14px}
-.player.expanded .player-left img{width:56px;height:56px}
-.player.expanded .player-progress{margin-top:11px}
-.player.expanded .player-extra{padding-top:10px;border-top:1px solid #26364a}
-.player.expanded #ytPlayer{max-width:1100px;margin:12px auto 0}
+.player.expanded{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;overflow:auto;padding:24px 16px max(24px,env(safe-area-inset-bottom));border:0;background:#071322;box-shadow:none}
+.player.expanded:before,.player.expanded:after{content:"";position:fixed;inset:-24px;pointer-events:none}
+.player.expanded:before{background-image:var(--player-art,linear-gradient(135deg,#10253a,#071322));background-size:cover;background-position:center;filter:blur(28px);opacity:.48;transform:scale(1.12)}
+.player.expanded:after{background:linear-gradient(180deg,rgba(3,10,19,.74),rgba(3,10,19,.88) 45%,rgba(3,10,19,.97))}
+.player.expanded .player-top{display:none}
+.player.expanded .player-card{position:relative;z-index:1;width:min(100%,440px);max-height:100%;overflow:auto;padding:22px;background:rgba(7,19,34,.72);border:1px solid rgba(255,255,255,.13);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.4);backdrop-filter:blur(18px)}
+.player.expanded .player-expanded-view{display:flex;flex-direction:column;align-items:center}
+.player-expanded-header{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:18px;color:#b3b3b3;font-size:11px;font-weight:bold;letter-spacing:1.4px}
+.player.expanded button.player-minimize{background:rgba(255,255,255,.1);color:#fff}
+.player-artwork{display:block;width:min(78vw,340px,38vh);aspect-ratio:1;object-fit:cover;border-radius:18px;box-shadow:0 16px 38px rgba(0,0,0,.38)}
+.player-track-info{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:20px 0 2px}
+.player-track-info>div{min-width:0}
+.player-track-info h2,.player-track-info p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-track-info h2{font-size:20px}
+.player-track-info p{margin-top:5px;color:#b3b3b3;font-size:14px}
+.player button.player-like{width:44px;height:44px;background:transparent;color:#fff;font-size:27px}
+.expanded-transport-controls{display:flex;align-items:center;justify-content:center;gap:18px;width:100%;margin-top:15px}
+.player button.transport-secondary{background:transparent;color:#fff;font-size:20px}
+.player button.expanded-play{width:62px;height:62px;background:#fff;color:#111;font-size:23px}
+.player.expanded .player-progress{max-width:none;margin:17px 0 0;gap:10px}
+.player.expanded .player-progress input{height:5px}
+.player.expanded .player-extra{max-width:none;margin:15px 0 0;padding:0;border:0}
+.player.expanded .player-queue{margin-bottom:12px;color:#b3b3b3}
+.player.expanded .player-queue b{color:#fff}
+.player.expanded .player-extra .player-controls{justify-content:center!important;gap:8px}
+.player.expanded .player-extra button{min-height:36px}
+.player.expanded #ytPlayer{max-width:none;margin:12px 0 0}
+.player-queue-panel[hidden]{display:none}
+.player-queue-panel{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.56)}
+.player-queue-box{display:flex;flex-direction:column;width:min(100%,440px);max-height:min(76vh,680px);padding:18px;background:#0A1E33;border:1px solid #33445a;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.player-queue-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.player-queue-header h2{font-size:18px}
+.player button.player-queue-close{width:34px;height:34px;background:#243247}
+.player-queue-items{overflow:auto;display:grid;gap:5px}
+.player-queue-item{display:flex;align-items:center;gap:11px;width:100%!important;height:auto!important;min-height:60px;padding:7px!important;border-radius:10px!important;background:transparent!important;text-align:left}
+.player-queue-item:hover,.player-queue-item[aria-current="true"]{background:#1E2A3A!important}
+.player-queue-item img{width:46px;height:46px;flex:none;object-fit:cover;border-radius:7px}
+.player-queue-copy{min-width:0;display:block}
+.player-queue-copy strong,.player-queue-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-queue-copy strong{font-size:13px}
+.player-queue-copy span{margin-top:4px;color:#b3b3b3;font-size:12px}
+.player-queue-empty{padding:18px 4px;color:#b3b3b3;text-align:center}
 .notif{position:fixed;top:auto;right:auto;bottom:110px;left:50%;transform:translateX(-50%);background:#16233A;border:1px solid #33445a;color:#fff;padding:12px 16px;border-radius:12px;font-weight:bold;z-index:200;display:none;max-width:min(320px,calc(100vw - 30px))}
 .badge{background:#00C2FF;color:#000;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:bold}
 body.mp3-only #ytPlayer{display:none !important}
@@ -121,6 +160,15 @@ body.light .player button{background:#e8edf3;color:#111}
 body.light .player button.play{background:#FF0000;color:#fff}
 body.light .player button.player-expand{background:transparent;color:#666}
 body.light .player.expanded .player-extra{border-color:#ddd}
+body.light .player.expanded{background:#101820;border:0}
+body.light .player.expanded:after{background:linear-gradient(180deg,rgba(15,24,32,.72),rgba(15,24,32,.88) 45%,rgba(15,24,32,.96))}
+body.light .player.expanded .player-card{background:rgba(255,255,255,.84);border-color:rgba(255,255,255,.45);color:#111}
+body.light .player-track-info p,body.light .player-expanded-header,body.light .player-queue{color:#555}
+body.light .player button.player-like,body.light .player button.transport-secondary{color:#111}
+body.light .player button.expanded-play{background:#111;color:#fff}
+body.light .player-queue-box{background:#fff;color:#111;border-color:#ddd}
+body.light .player-queue-item:hover,body.light .player-queue-item[aria-current="true"]{background:#edf1f5!important}
+body.light .player-queue-copy span,body.light .player-queue-empty{color:#666}
 body.light .search-suggest button{background:#fff;color:#111;border-color:#ddd}
 body.light .lyrics-box{background:#fff;color:#111}
 body.light .lyrics-box pre{color:#222}
@@ -137,7 +185,6 @@ body.light .comment-box p{color:#333}
 @media(max-width:700px){.sidebar{display:none}}
 @media(max-width:520px){
   .main{padding:14px;padding-bottom:105px}
-  body.player-expanded .main{padding-bottom:460px}
   .player{padding:7px 10px}
   .player-top{gap:7px}
   .player-left{gap:7px}
@@ -145,7 +192,16 @@ body.light .comment-box p{color:#333}
   .player-controls{gap:5px}
   .player button{width:34px;height:34px}
   .player-controls .mini-skip{display:none}
-  .player.expanded .player-controls .mini-skip{display:block}
+  .player.expanded{padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+  .player.expanded .player-card{padding:16px;border-radius:20px}
+  .player-expanded-header{margin-bottom:12px}
+  .player-artwork{width:min(78vw,340px,34vh);border-radius:14px}
+  .player-track-info{margin-top:15px}
+  .expanded-transport-controls{gap:12px;margin-top:10px}
+  .player button.expanded-play{width:56px;height:56px}
+  .player.expanded .player-extra .player-controls{gap:6px}
+  .player-queue-panel{padding:10px}
+  .player-queue-box{max-height:80vh;padding:14px}
   .artist-profile-panel{padding:16px}
   .artist-profile-avatar{width:72px;height:72px}
   .artist-profile-identity{gap:10px}
@@ -353,24 +409,51 @@ body.light .playlist-modal-box{background:#fff;color:#111}
       <button class="player-expand" type="button" onclick="togglePlayer()" aria-label="Expand player" id="playerExpandBtn">⌃</button>
     </div>
   </div>
-  <div class="player-progress">
-    <span id="currentTime">0:00</span>
-    <input id="seekBar" type="range" min="0" max="0" value="0" step="1" aria-label="Seek through song" disabled>
-    <span id="durationTime">--:--</span>
+  <div class="player-card">
+    <div class="player-expanded-view">
+      <div class="player-expanded-header">
+        <span>NOW PLAYING</span>
+        <button class="player-minimize" type="button" onclick="togglePlayer()" aria-label="Minimize music player">⌄</button>
+      </div>
+      <img class="player-artwork" id="expandedThumb" src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Current song artwork">
+      <div class="player-track-info">
+        <div><h2 id="expandedTitle">Loading Trending Uganda...</h2><p id="expandedArtist">MUZIKI.COM</p></div>
+        <button class="player-like" id="playerLikeButton" type="button" onclick="likeCurrent()" aria-label="Add to Liked Songs" aria-pressed="false">♡</button>
+      </div>
+      <div class="expanded-transport-controls">
+        <button class="transport-secondary" id="shuffleBtn" type="button" onclick="toggleShuffle()" aria-label="Toggle shuffle" aria-pressed="false">🔀</button>
+        <button class="transport-secondary" type="button" onclick="prev()" aria-label="Previous song">⏮</button>
+        <button class="expanded-play" id="expandedPlayBtn" type="button" onclick="togglePlay()" aria-label="Play">▶</button>
+        <button class="transport-secondary" type="button" onclick="next()" aria-label="Next song">⏭</button>
+        <button class="transport-secondary" type="button" onclick="togglePlayerQueue()" aria-label="Open queue" aria-controls="playerQueuePanel" aria-expanded="false" id="playerQueueToggle">☷</button>
+      </div>
+    </div>
+    <div class="player-progress">
+      <span id="currentTime">0:00</span>
+      <input id="seekBar" type="range" min="0" max="0" value="0" step="1" aria-label="Seek through song" disabled>
+      <span id="durationTime">--:--</span>
+    </div>
+    <div class="player-extra expanded-only">
+      <div class="player-queue">Up next: <b id="nextTrackText">—</b></div>
+      <div class="player-controls" style="justify-content:flex-start;flex-wrap:wrap">
+        <button onclick="openPlaylistPicker(i)" style="background:#00C2FF;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px;font-weight:bold">＋ Playlist</button>
+        <button onclick="showLyricsForCurrent()" style="background:#FFD93D;color:#000;width:auto;padding:0 14px;border-radius:20px;font-size:13px;font-weight:bold">🎤 Lyrics</button>
+        <button onclick="toggleTheme()" id="themeBtnPlayer" style="background:#fff;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:16px">🌙</button>
+        <button onclick="toggleMp3Mode()" id="mp3Btn2" style="background:#00FF88;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px">MP3 ON</button>
+        <button onclick="openYouTube()" style="background:#FF0000;color:#fff;width:auto;padding:0 12px;border-radius:20px;font-size:13px">YouTube ▶️</button>
+      </div>
+    </div>
+    <div id="ytPlayer"></div>
   </div>
-  <div class="player-extra expanded-only">
-    <div class="player-queue">Up next: <b id="nextTrackText">—</b></div>
-    <div class="player-controls" style="justify-content:flex-start;flex-wrap:wrap">
-      <button onclick="openPlaylistPicker(i)" style="background:#00C2FF;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px;font-weight:bold">＋ Playlist</button>
-      <button onclick="likeCurrent()" style="background:transparent;color:#fff;font-size:20px">♡</button>
-      <button onclick="showLyricsForCurrent()" style="background:#FFD93D;color:#000;width:auto;padding:0 14px;border-radius:20px;font-size:13px;font-weight:bold">🎤 Lyrics</button>
-      <button onclick="toggleShuffle()" id="shuffleBtn" style="background:#FFD93D;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px;font-weight:bold">🔀 Shuffle: OFF</button>
-      <button onclick="toggleTheme()" id="themeBtnPlayer" style="background:#fff;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:16px">🌙</button>
-      <button onclick="toggleMp3Mode()" id="mp3Btn2" style="background:#00FF88;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px">MP3 ON</button>
-      <button onclick="openYouTube()" style="background:#FF0000;color:#fff;width:auto;padding:0 12px;border-radius:20px;font-size:13px">YouTube ▶️</button>
+  <div id="playerQueuePanel" class="player-queue-panel" role="dialog" aria-modal="true" aria-labelledby="playerQueueTitle" hidden onclick="if(event.target===this)togglePlayerQueue(false)">
+    <div class="player-queue-box">
+      <div class="player-queue-header">
+        <h2 id="playerQueueTitle">Queue</h2>
+        <button class="player-queue-close" type="button" onclick="togglePlayerQueue(false)" aria-label="Close queue">×</button>
+      </div>
+      <div id="playerQueueItems" class="player-queue-items" aria-label="Songs in the current queue"></div>
     </div>
   </div>
-  <div id="ytPlayer"></div>
 </div>
 </div>
 
@@ -432,8 +515,10 @@ function shuffleSongs(){
 }
 function toggleShuffle(){
   shuffleOn = !shuffleOn;
-  document.getElementById('shuffleBtn').innerText = shuffleOn ? '🔀 Shuffle: ON' : '🔀 Shuffle: OFF';
-  document.getElementById('shuffleBtn').style.background = shuffleOn ? '#00FF88' : '#FFD93D';
+  const shuffleButton=document.getElementById('shuffleBtn');
+  shuffleButton.setAttribute('aria-pressed',String(shuffleOn));
+  shuffleButton.setAttribute('aria-label',shuffleOn?'Turn shuffle off':'Turn shuffle on');
+  shuffleButton.style.color=shuffleOn?'#00FF88':'#fff';
   document.getElementById('shuffleLabel').innerText = shuffleOn ? '🔀 ON' : '🔀 OFF';
   document.getElementById('shuffleLabel').style.background = shuffleOn ? '#00FF88' : '#FFD93D';
   showToast(shuffleOn ? '🔀 Shuffle ON - Every NEXT will be random!' : '🔀 Shuffle OFF - Normal order');
@@ -484,6 +569,7 @@ function render(list,containerId='songs'){
   updateUpcomingTrack();
 }
 render(tracks);
+updatePlayerLikeButton();
 
 const searchTypeLabels={all:'All music',song:'Songs',artist:'Artists',album:'Albums',genre:'Genres'};
 const searchTypeTitleLabels={all:'Music',song:'Song',artist:'Artist',album:'Album',genre:'Genre'};
@@ -1256,11 +1342,81 @@ function initializeYouTubePlayer(){
 function togglePlayer(){
   const musicPlayer=document.getElementById('musicPlayer');
   const expanded=musicPlayer.classList.toggle('expanded');
-  document.body.classList.toggle('player-expanded',expanded);
+  if(!expanded)togglePlayerQueue(false);
   document.getElementById('playerToggle').setAttribute('aria-expanded',String(expanded));
   document.getElementById('playerToggle').setAttribute('aria-label',expanded?'Minimize music player':'Expand music player');
   document.getElementById('playerExpandBtn').setAttribute('aria-label',expanded?'Minimize player':'Expand player');
   document.getElementById('playerExpandBtn').innerText=expanded?'⌄':'⌃';
+}
+function togglePlayerQueue(forceOpen){
+  const panel=document.getElementById('playerQueuePanel');
+  const queueButton=document.getElementById('playerQueueToggle');
+  if(!panel||!queueButton)return;
+  const shouldOpen=typeof forceOpen==='boolean'?forceOpen:panel.hidden;
+  if(shouldOpen&&!document.getElementById('musicPlayer').classList.contains('expanded'))togglePlayer();
+  panel.hidden=!shouldOpen;
+  queueButton.setAttribute('aria-expanded',String(shouldOpen));
+  if(shouldOpen){
+    renderPlayerQueue();
+    panel.querySelector('.player-queue-close').focus();
+  }else if(document.activeElement&&panel.contains(document.activeElement)){
+    const focusTarget=document.getElementById('musicPlayer').classList.contains('expanded')?queueButton:document.getElementById('playerToggle');
+    focusTarget.focus();
+  }
+}
+function renderPlayerQueue(){
+  const container=document.getElementById('playerQueueItems');
+  if(!container)return;
+  container.replaceChildren();
+  if(!currentList.length){
+    const empty=document.createElement('p');
+    empty.className='player-queue-empty';
+    empty.innerText='There are no songs in this queue.';
+    container.appendChild(empty);
+    return;
+  }
+  currentList.forEach((track,index)=>{
+    const isCurrent=track.yt===tracks[i]?.yt;
+    const row=document.createElement('button');
+    row.type='button';
+    row.className='player-queue-item';
+    row.setAttribute('aria-current',String(isCurrent));
+    row.setAttribute('aria-label',(isCurrent?'Now playing: ':'Play ')+track.title+' by '+track.artist);
+    const artwork=document.createElement('img');
+    artwork.src=thumb(track);
+    artwork.alt='';
+    const copy=document.createElement('span');
+    copy.className='player-queue-copy';
+    const title=document.createElement('strong');
+    title.innerText=track.title;
+    const artist=document.createElement('span');
+    artist.innerText=(isCurrent?'NOW PLAYING • ':'')+track.artist;
+    copy.append(title,artist);
+    row.append(artwork,copy);
+    row.addEventListener('click',()=>{
+      if(tracks.some(item=>item.yt===track.yt)){
+        playCurrentListTrack(index);
+        togglePlayerQueue(false);
+      }else playCurrentListTrack(index);
+    });
+    container.appendChild(row);
+  });
+}
+function updatePlayButtons(playing){
+  [['playBtn','Play','Pause'],['expandedPlayBtn','Play','Pause']].forEach(([id,playLabel,pauseLabel])=>{
+    const button=document.getElementById(id);
+    if(!button)return;
+    button.innerText=playing?'⏸':'▶';
+    button.setAttribute('aria-label',playing?pauseLabel:playLabel);
+  });
+}
+function updatePlayerLikeButton(){
+  const button=document.getElementById('playerLikeButton');
+  if(!button)return;
+  const isLiked=liked.has(i);
+  button.innerText=isLiked?'♥':'♡';
+  button.setAttribute('aria-pressed',String(isLiked));
+  button.setAttribute('aria-label',isLiked?'Remove from Liked Songs':'Add to Liked Songs');
 }
 function updateUpcomingTrack(){
   if(!currentList.length){
@@ -1278,6 +1434,8 @@ function updateUpcomingTrack(){
   if(label)label.innerText=nextLabel;
   const miniLabel=document.getElementById('miniNextTrack');
   if(miniLabel)miniLabel.innerText='Up next: '+nextLabel;
+  const queuePanel=document.getElementById('playerQueuePanel');
+  if(queuePanel&&!queuePanel.hidden)renderPlayerQueue();
 }
 function formatPlaybackTime(seconds){
   if(!Number.isFinite(seconds)||seconds<0)return '--:--';
@@ -1325,14 +1483,12 @@ function onState(e){
     if(playingTrack)recordArtistListen(playingTrack);
   }
   if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.CUED)isPlaying=false;
-  document.getElementById('playBtn').innerText=isPlaying?'⏸':'▶';
-  document.getElementById('playBtn').setAttribute('aria-label',isPlaying?'Pause':'Play');
+  updatePlayButtons(isPlaying);
   updatePlaybackProgress();
 }
 function onPlayerError(event){
   isPlaying=false;
-  document.getElementById('playBtn').innerText='▶';
-  document.getElementById('playBtn').setAttribute('aria-label','Play');
+  updatePlayButtons(false);
   if(event.data===153&&window.location.protocol==='file:'){
     showToast('Serve this app at http://localhost to enable YouTube playback.');
   }else if(event.data===101||event.data===150){
@@ -1349,6 +1505,11 @@ function play(idx){
   document.getElementById('nowTitle').innerText=t.title;
   document.getElementById('nowArtist').innerText=t.artist+' • MP3 Only';
   document.getElementById('nowThumb').src=thumb(t);
+  document.getElementById('expandedTitle').innerText=t.title;
+  document.getElementById('expandedArtist').innerText=t.artist;
+  document.getElementById('expandedThumb').src=thumb(t);
+  document.getElementById('musicPlayer').style.setProperty('--player-art','url("'+thumb(t).replace(/["\\]/g,'\\$&')+'")');
+  updatePlayerLikeButton();
   document.getElementById('currentTime').innerText='0:00';
   document.getElementById('durationTime').innerText='--:--';
   document.getElementById('seekBar').value=0;
@@ -1356,8 +1517,7 @@ function play(idx){
   if(!playerReady){pendingPlayIndex=idx;showToast('Player is loading. This song will start when ready.');return}
   player.loadVideoById(t.yt);
   isPlaying=true;
-  document.getElementById('playBtn').innerText='⏸';
-  document.getElementById('playBtn').setAttribute('aria-label','Pause');
+  updatePlayButtons(true);
 }
 function togglePlay(){
   if(window.location.protocol==='file:'){showToast('Open this app from http://localhost to play songs.');return}
@@ -1401,6 +1561,7 @@ async function likeCurrent(){
   const wasLiked=liked.has(trackIndex);
   if(wasLiked)liked.delete(trackIndex);
   else liked.add(trackIndex);
+  updatePlayerLikeButton();
   render(currentList);
   likeSavePending=true;
   try{
@@ -1416,6 +1577,7 @@ async function likeCurrent(){
   }catch(error){
     if(wasLiked)liked.add(trackIndex);
     else liked.delete(trackIndex);
+    updatePlayerLikeButton();
     render(currentList);
     showToast('❌ Could not update Liked Songs: '+error.message);
   }finally{likeSavePending=false}
@@ -1430,7 +1592,10 @@ document.addEventListener('click',event=>{
   if(!event.target.closest('.search-field'))closeSearchSuggestions();
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'&&!document.getElementById('artistProfileModal').hidden)closeArtistProfile();
+  if(event.key!=='Escape')return;
+  const queuePanel=document.getElementById('playerQueuePanel');
+  if(queuePanel&&!queuePanel.hidden){togglePlayerQueue(false);return}
+  if(!document.getElementById('artistProfileModal').hidden)closeArtistProfile();
 });
 window.addEventListener('load', ()=>{ initializeAuth(); loadYouTubeIframeAPI(); });
 setInterval(updatePlaybackProgress,1000);
