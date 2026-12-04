@@ -1020,11 +1020,15 @@ applyTheme();
 
 function thumb(t){return t.thumb || "https://i.ytimg.com/vi/"+t.yt+"/hqdefault.jpg"}
 function cleanTitle(t){return t.replace(/\(.*?\)/g,'').replace(/\[.*?\]/g,'').replace(/Official Video/gi,'').replace(/Official Audio/gi,'').replace(/Lyrics/gi,'').replace(/ft\.|feat\./gi,'').trim();}
+function isNonstopMix(track){
+  const title=typeof track==='string'?track:track?.title||'';
+  return /\bnon[\s\u2010-\u2015-]*stop\b/i.test(title);
+}
 function render(list,containerId='songs'){
-  currentList=list;
+  currentList=list.filter(track=>!isNonstopMix(track));
   const songsContainer=document.getElementById(containerId);
   songsContainer.innerHTML='';
-  list.forEach((t,idx)=>{
+  currentList.forEach((t,idx)=>{
     let globalIdx=tracks.findIndex(track=>track.yt===t.yt); let heart=liked.has(globalIdx)?'❤️':'♡';
     let rank = `<div class="rank-badge">#${idx+1}</div>`;
     songsContainer.innerHTML+=`<div class="card">${rank}<button class="card-comments-button" type="button" aria-label="Open comments for this song" title="Comments" onclick="openSongComments(${globalIdx})">💬</button><img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p class="card-artist"><button class="artist-link" type="button" onclick="openArtistProfile(${globalIdx})">🎤 ${t.artist}</button></p><p class="card-stats">${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
@@ -1084,7 +1088,7 @@ function loadRecentlyPlayed(){
         entry&&typeof entry.yt==='string'&&typeof entry.title==='string'&&typeof entry.artist==='string'&&
         typeof entry.playedAt==='string'&&!Number.isNaN(Date.parse(entry.playedAt))
       ))throw new Error('Saved recently played history has an invalid format.');
-      recentlyPlayed=entries.slice(0,20);
+      recentlyPlayed=entries.filter(entry=>!isNonstopMix(entry)).slice(0,20);
       recentlyPlayed.forEach(entry=>{
         if(!tracks.some(track=>track.yt===entry.yt)){
           tracks.push({title:entry.title,artist:entry.artist,channelId:entry.channelId||'',genre:entry.genre||'Uganda',yt:entry.yt,thumb:entry.thumb||'',plays:Number(entry.plays)||0});
@@ -1099,6 +1103,7 @@ function loadRecentlyPlayed(){
   renderRecentlyPlayed();
 }
 function recordRecentlyPlayed(track){
+  if(isNonstopMix(track))return;
   const entry={
     title:track.title,
     artist:track.artist,
@@ -1232,10 +1237,11 @@ function renderSearchCategories(){
   if(!container)return;
   container.replaceChildren();
   browseCategories.forEach((category,index)=>{
+    const availableTracks=tracks.filter(track=>!isNonstopMix(track));
     const categoryTrack=category.match
-      ?tracks.find(track=>category.match.test((track.genre||'')+' '+(track.title||'')))
+      ?availableTracks.find(track=>category.match.test((track.genre||'')+' '+(track.title||'')))
       :null;
-    const artworkTrack=categoryTrack||tracks[index%Math.max(1,tracks.length)];
+    const artworkTrack=categoryTrack||availableTracks[index%Math.max(1,availableTracks.length)];
     const button=document.createElement('button');
     button.type='button';
     button.className='search-category-card category-'+category.key;
@@ -1299,7 +1305,7 @@ function renderHomeCategories(){
 function renderHomeTrendingTrack(list=tracks){
   const container=document.getElementById('homeTrendingTrack');
   if(!container)return;
-  const songs=Array.isArray(list)?list:[];
+  const songs=Array.isArray(list)?list.filter(item=>item&&item.yt&&!isNonstopMix(item)):[];
   const track=songs.find(item=>item&&item.yt&&!/loading/i.test(item.title||''))||songs.find(item=>item&&item.yt);
   container.replaceChildren();
   if(!track)return;
@@ -1337,7 +1343,7 @@ renderHomeTrendingTrack();
 function renderPremiumArtwork(){
   const container=document.getElementById('premiumArtwork');
   container.replaceChildren();
-  tracks.slice(0,5).forEach((track,index)=>{
+  tracks.filter(track=>!isNonstopMix(track)).slice(0,5).forEach((track,index)=>{
     const image=document.createElement('img');
     image.src=thumb(track);
     image.alt='';
@@ -1422,7 +1428,7 @@ function updateSearchSuggestions(){
     seen.add(key);
     searchSuggestionItems.push({label,value,type,detail});
   }
-  tracks.forEach(track=>{
+  tracks.filter(track=>!isNonstopMix(track)).forEach(track=>{
     if((selectedType==='all'||selectedType==='song')&&track.title&&track.title.toLowerCase().includes(query)){
       addSuggestion(track.title,track.title,'song',track.artist||'Song');
     }
@@ -1676,15 +1682,17 @@ async function loadTrendingUganda(mode='music'){
   document.getElementById('searchStatus').innerText='⏳ Loading Trending Uganda MP3...';
   try{
     let query = mode=='gospel' ? 'Gospel Uganda trending' : mode=='amapiano' ? 'Amapiano Uganda trending' : 'Trending music Uganda';
+    query+=' -nonstop -"non stop"';
     let url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&regionCode=UG&maxResults=24&order=viewCount&q=${encodeURIComponent(query)}&key=${API_KEY}`;
     let res=await fetch(url); let data=await res.json();
     if(data.error) throw new Error(data.error.message);
-    if(!data.items || !data.items.length) throw new Error('No trending found');
-    let ids=data.items.map(it=>it.id.videoId).join(',');
+    const items=(data.items||[]).filter(item=>!isNonstopMix(item.snippet?.title));
+    if(!items.length) throw new Error('No individual songs were found. Nonstop mixes are excluded.');
+    let ids=items.map(it=>it.id.videoId).join(',');
     let statsRes=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${ids}&key=${API_KEY}`);
     let statsData=await statsRes.json();
     let viewsMap={}; (statsData.items||[]).forEach(v=>viewsMap[v.id]=parseInt(v.statistics.viewCount||0));
-    let results=data.items.map(item=>({
+    let results=items.map(item=>({
       title: item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist: item.snippet.channelTitle,
       channelId:item.snippet.channelId,
@@ -1724,7 +1732,7 @@ async function loadTop100Uganda(){
   try{
     const searchItems=new Map();
     let pageToken='';
-    for(let page=0;page<2;page++){
+    for(let page=0;page<4&&searchItems.size<100;page++){
       const parameters={
         part:'snippet',
         type:'video',
@@ -1733,18 +1741,18 @@ async function loadTop100Uganda(){
         regionCode:'UG',
         maxResults:'50',
         order:'viewCount',
-        q:'Uganda music'
+        q:'Uganda music -nonstop -"non stop"'
       };
       if(pageToken)parameters.pageToken=pageToken;
       const searchData=await fetchYouTubeData('search',parameters);
       (searchData.items||[]).forEach(item=>{
-        if(item.id?.videoId)searchItems.set(item.id.videoId,item);
+        if(item.id?.videoId&&!isNonstopMix(item.snippet?.title))searchItems.set(item.id.videoId,item);
       });
-      if(!searchData.nextPageToken||page===1)break;
+      if(!searchData.nextPageToken||page===3)break;
       pageToken=searchData.nextPageToken;
     }
     const items=Array.from(searchItems.values());
-    if(!items.length)throw new Error('No Uganda music results were returned.');
+    if(!items.length)throw new Error('No individual Uganda songs were found. Nonstop mixes are excluded.');
 
     const viewsById=new Map();
     const ids=items.map(item=>item.id.videoId);
@@ -1804,16 +1812,18 @@ async function youtubeSearch(preset,searchType){
   document.getElementById('searchStatus').innerText='🔍 Searching '+(searchTypeLabels[selectedType]||'music').toLowerCase()+' for "'+q+'" ...';
   document.getElementById('pageTitle').innerText='🔍 '+(searchTypeTitleLabels[selectedType]||'Music')+' results for "'+q+'"';
   try{
-    const url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=20&q=${encodeURIComponent(queryByType[selectedType]||q)}&key=${API_KEY}`;
+    const searchQuery=(queryByType[selectedType]||q)+' -nonstop -"non stop"';
+    const url=`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoCategoryId=10&maxResults=20&q=${encodeURIComponent(searchQuery)}&key=${API_KEY}`;
     const res=await fetch(url);
     const data=await res.json();
     if(data.error)throw new Error(data.error.message);
-    if(!Array.isArray(data.items)||!data.items.length){
-      document.getElementById('searchStatus').innerText='No '+(searchTypeLabels[selectedType]||'music').toLowerCase()+' found for "'+q+'". Try a different search.';
+    const items=(data.items||[]).filter(item=>item.id?.videoId&&!isNonstopMix(item.snippet?.title));
+    if(!items.length){
+      document.getElementById('searchStatus').innerText='No individual songs found for "'+q+'". Nonstop mixes are excluded.';
       render([]);
       return;
     }
-    const results=data.items.map(item=>({
+    const results=items.map(item=>({
       title:item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist:item.snippet.channelTitle,
       channelId:item.snippet.channelId,
@@ -1950,7 +1960,7 @@ function renderArtistPopularTracks(artist,fallbackIndex){
   container.replaceChildren();
   const normalizedArtist=(artist||'').trim().toLowerCase();
   const matchingTracks=tracks.map((track,index)=>({track,index})).filter(item=>
-    item.index===fallbackIndex||(item.track.artist||'').trim().toLowerCase()===normalizedArtist
+    !isNonstopMix(item.track)&&(item.index===fallbackIndex||(item.track.artist||'').trim().toLowerCase()===normalizedArtist)
   ).slice(0,5);
   if(!matchingTracks.length){
     const empty=document.createElement('p');
@@ -2009,6 +2019,7 @@ function renderFollowedArtists(){
       if(!entry||typeof entry.artist!=='string'||!entry.track||typeof entry.track.yt!=='string'||typeof entry.track.title!=='string'||typeof entry.track.artist!=='string'){
         throw new Error('A followed artist entry has an invalid format.');
       }
+      if(isNonstopMix(entry.track))continue;
       let trackIndex=tracks.findIndex(item=>item.yt===entry.track.yt);
       if(trackIndex<0){tracks.push(entry.track);trackIndex=tracks.length-1}
       entries.push({key,artist:entry.artist,track:tracks[trackIndex],followedAt:entry.followedAt||''});
@@ -2393,7 +2404,7 @@ async function loadPlaylists(){
     if(error){document.getElementById('playlistStatus').innerText='Could not load playlists: '+error.message;return}
     playlists=(data||[]).map(playlist=>({
       ...playlist,
-      tracks:(playlist.tracks||[]).map(savedTrack=>{
+      tracks:(playlist.tracks||[]).filter(savedTrack=>savedTrack&&!isNonstopMix(savedTrack)).map(savedTrack=>{
         let existing=tracks.find(track=>track.yt===savedTrack.yt);
         if(existing){
           if(!existing.channelId&&savedTrack.channelId)existing.channelId=savedTrack.channelId;
@@ -2712,6 +2723,13 @@ function onState(e){
     isPlaying=true;
     const videoId=e.target.getVideoData()?.video_id;
     const playingTrack=tracks.find(track=>track.yt===videoId);
+    if(playingTrack&&isNonstopMix(playingTrack)){
+      player.pauseVideo();
+      isPlaying=false;
+      showToast('Nonstop mixes are not playable. Choose an individual song.');
+      updatePlayButtons(false);
+      return;
+    }
     if(playingTrack){
       recordArtistListen(playingTrack);
       recordRecentlyPlayed(playingTrack);
@@ -2736,6 +2754,10 @@ function onPlayerError(event){
 function play(idx){
   if(activeAdBreak)return;
   if(!Number.isInteger(idx)||idx<0||idx>=tracks.length){showToast('❌ Song is unavailable.');return}
+  if(isNonstopMix(tracks[idx])){
+    showToast('Nonstop mixes are not playable. Choose an individual song.');
+    return;
+  }
   if(adBreakPending&&playerReady&&player){
     startAdBreak(tracks[idx].yt,()=>play(idx));
     return;
