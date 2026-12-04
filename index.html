@@ -67,6 +67,7 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .search-frequent-avatar{background:linear-gradient(145deg,#8b36b5,#25152c)}
 .search-category-card{min-height:100px;border:1px solid rgba(255,255,255,.06);border-radius:13px;background:#19141e;box-shadow:0 8px 18px rgba(0,0,0,.18)}
 .category-ugandan{background:linear-gradient(135deg,#311940,#a632d4)}
+.category-top100{background:linear-gradient(135deg,#102537,#1676a2)}
 .category-amapiano{background:linear-gradient(135deg,#341331,#b52e8a)}
 .category-afrobeat{background:linear-gradient(135deg,#32153d,#9138a8)}
 .category-gospel{background:linear-gradient(135deg,#291626,#853568)}
@@ -239,6 +240,7 @@ body.light .app-shell.view-results #songs .card h3{color:#fff}
 .home-category-amapiano{background:#574083}
 .home-category-gospel{background:#21604d}
 .home-category-new{background:#8b4d19}
+.home-category-top100{background:#245d79}
 .home-discovery h2{margin-bottom:11px;font-size:19px}
 .home-trending-section{margin-top:19px}
 .home-trending-row{display:flex;align-items:center;gap:11px;min-height:98px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)}
@@ -258,6 +260,22 @@ body.light .app-shell.view-results #songs .card h3{color:#fff}
 .recently-played-track strong{font-size:12px}
 .recently-played-track span{color:#aeb5c0;font-size:11px}
 .recently-played-empty{padding:10px 0;color:#aeb5c0;font-size:13px}
+.followed-artists-section{margin:18px 0}
+.followed-artists-section h3{margin:0 0 11px;font-size:16px}
+.followed-artists-list{display:grid;gap:8px}
+.followed-artist-row{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#102034}
+.followed-artist-open{display:flex;align-items:center;gap:10px;min-width:0;flex:1;padding:0;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer}
+.followed-artist-open img{width:42px;height:42px;flex:none;object-fit:cover;border-radius:50%;background:#1b2c42}
+.followed-artist-copy{min-width:0}
+.followed-artist-copy strong,.followed-artist-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.followed-artist-copy strong{font-size:13px}
+.followed-artist-copy span{margin-top:3px;color:#aeb5c0;font-size:11px}
+.followed-artist-remove{flex:none;padding:7px 10px;border:1px solid #43536a;border-radius:16px;background:transparent;color:#d4deeb;font-size:11px;cursor:pointer}
+.followed-artist-empty{padding:10px 0;color:#aeb5c0;font-size:13px}
+body.light .followed-artist-row{background:#f3f5f8;border-color:#ddd}
+body.light .followed-artist-open{color:#111}
+body.light .followed-artist-copy span,body.light .followed-artist-empty{color:#666}
+body.light .followed-artist-remove{color:#333;border-color:#bbb}
 .artist-promotion-card{margin-top:26px;padding:15px;border-radius:15px;background:#19273d}
 .artist-promotion-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .artist-promotion-heading h2{font-size:16px}
@@ -556,7 +574,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <div class="artist-profile-content">
       <div class="artist-profile-actions">
         <button class="artist-profile-play" type="button" onclick="playArtistProfileTrack()">▶ Play</button>
-        <button id="artistProfileFollow" class="artist-profile-follow" type="button" aria-pressed="false" onclick="toggleArtistFollow()">Follow</button>
+        <button id="artistProfileFollow" class="artist-profile-follow" type="button" aria-label="Follow this artist" aria-pressed="false" onclick="toggleArtistFollow()">Follow Artist</button>
       </div>
       <p id="artistProfileStatus" class="artist-profile-status" role="status" aria-live="polite"></p>
       <section class="artist-profile-section">
@@ -598,6 +616,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <button class="btn2" style="width:100%" onclick="signOut()">Log out</button>
   </div>
   <p onclick="loadTrendingUganda()">🇺🇬 Trending Uganda</p>
+  <p onclick="loadTop100Uganda()">🏆 Top 100 Uganda</p>
   <p onclick="loadTrendingUganda('music')">🎵 Trending Music UG</p>
   <p onclick="loadTrendingUganda('gospel')">🙏 Trending Gospel UG</p>
   <p onclick="loadTrendingUganda('amapiano')">🎹 Trending Amapiano UG</p>
@@ -723,6 +742,10 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <section class="recently-played-section" aria-labelledby="libraryRecentlyPlayedTitle">
       <h3 id="libraryRecentlyPlayedTitle">Recently played</h3>
       <div id="libraryRecentlyPlayedList" class="recently-played-list" aria-label="Recently played songs"></div>
+    </section>
+    <section class="followed-artists-section" aria-labelledby="followedArtistsTitle">
+      <h3 id="followedArtistsTitle">Followed artists <span id="followedArtistCount">0</span></h3>
+      <div id="followedArtistsList" class="followed-artists-list" aria-label="Artists you follow"></div>
     </section>
     <div id="playlistItemsMain" class="playlist-items"></div>
     <div id="libraryPlaylistDetail" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #33445a">
@@ -1051,6 +1074,7 @@ updatePlayerLikeButton();
 const searchTypeLabels={all:'All music',song:'Songs',artist:'Artists',album:'Albums',genre:'Genres'};
 const searchTypeTitleLabels={all:'Music',song:'Song',artist:'Artist',album:'Album',genre:'Genre'};
 const browseCategories=[
+  {label:'Top 100 Uganda',query:'',type:'chart',key:'top100',icon:'🏆',match:/uganda/i},
   {label:'Ugandan Music',query:'Ugandan music',type:'all',key:'ugandan',icon:'🇺🇬',match:/uganda/i},
   {label:'Amapiano',query:'Amapiano',type:'genre',key:'amapiano',icon:'♫',match:/amapiano/i},
   {label:'Afrobeat',query:'Afrobeat',type:'genre',key:'afrobeat',icon:'♪',match:/afro.?beat/i},
@@ -1073,7 +1097,10 @@ function renderSearchCategories(){
     button.type='button';
     button.className='search-category-card category-'+category.key;
     button.dataset.icon=category.icon;
-    button.addEventListener('click',()=>searchCategory(category.query,category.type));
+    button.addEventListener('click',()=>{
+      if(category.type==='chart')loadTop100Uganda();
+      else searchCategory(category.query,category.type);
+    });
     if(artworkTrack){
       const artwork=document.createElement('img');
       artwork.className='search-category-art';
@@ -1090,6 +1117,7 @@ function renderSearchCategories(){
 }
 const homeCategories=[
   {label:'Trending Uganda',subtitle:'Top local hits',key:'trending',query:'',type:'all',flag:true},
+  {label:'Top 100 Uganda',subtitle:'Uganda chart hits',key:'top100',query:'',type:'chart'},
   {label:'Amapiano',subtitle:'Latest mixes',key:'amapiano',query:'Amapiano',type:'genre'},
   {label:'Gospel',subtitle:'Praise and worship',key:'gospel',query:'Gospel',type:'genre'},
   {label:'New Releases',subtitle:'Fresh music',key:'new',query:'New releases',type:'all'}
@@ -1104,6 +1132,7 @@ function renderHomeCategories(){
     button.className='home-category-card home-category-'+category.key;
     button.addEventListener('click',()=>{
       if(category.key==='trending')loadTrendingUganda();
+      else if(category.type==='chart')loadTop100Uganda();
       else searchCategory(category.query,category.type);
     });
     const heading=document.createElement('span');
@@ -1201,7 +1230,10 @@ function setAppView(view){
     renderSearchCategories();
   }
   if(view==='premium')renderPremiumArtwork();
-  if(view==='library')renderRecentlyPlayed();
+  if(view==='library'){
+    renderRecentlyPlayed();
+    renderFollowedArtists();
+  }
 }
 function syncSearchFilters(){
   const selectedType=document.getElementById('searchType').value;
@@ -1539,6 +1571,74 @@ async function loadTrendingUganda(mode='music'){
     document.getElementById('nowThumb').src=thumb(results[0]);
   }catch(e){ document.getElementById('searchStatus').innerText='❌ '+e.message; showToast('Error: '+e.message); render(tracks); }
 }
+async function loadTop100Uganda(){
+  setAppView('results');
+  document.getElementById('searchType').value='all';
+  document.getElementById('searchInput').value='';
+  document.getElementById('pageTitle').innerText='🇺🇬 Top 100 Uganda';
+  document.getElementById('searchStatus').innerText="⏳ Loading Uganda's top music videos...";
+  render([]);
+  try{
+    const searchItems=new Map();
+    let pageToken='';
+    for(let page=0;page<2;page++){
+      const parameters={
+        part:'snippet',
+        type:'video',
+        videoEmbeddable:'true',
+        videoCategoryId:'10',
+        regionCode:'UG',
+        maxResults:'50',
+        order:'viewCount',
+        q:'Uganda music'
+      };
+      if(pageToken)parameters.pageToken=pageToken;
+      const searchData=await fetchYouTubeData('search',parameters);
+      (searchData.items||[]).forEach(item=>{
+        if(item.id?.videoId)searchItems.set(item.id.videoId,item);
+      });
+      if(!searchData.nextPageToken||page===1)break;
+      pageToken=searchData.nextPageToken;
+    }
+    const items=Array.from(searchItems.values());
+    if(!items.length)throw new Error('No Uganda music results were returned.');
+
+    const viewsById=new Map();
+    const ids=items.map(item=>item.id.videoId);
+    for(let start=0;start<ids.length;start+=50){
+      const statsData=await fetchYouTubeData('videos',{
+        part:'statistics',
+        id:ids.slice(start,start+50).join(',')
+      });
+      (statsData.items||[]).forEach(item=>{
+        viewsById.set(item.id,Number(item.statistics?.viewCount)||0);
+      });
+    }
+    const results=items.map(item=>({
+      title:item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
+      artist:item.snippet.channelTitle,
+      channelId:item.snippet.channelId,
+      genre:'Uganda Top 100',
+      yt:item.id.videoId,
+      thumb:item.snippet.thumbnails.high?.url||item.snippet.thumbnails.medium?.url,
+      plays:viewsById.get(item.id.videoId)||0
+    })).sort((a,b)=>b.plays-a.plays).slice(0,100);
+
+    results.forEach(result=>{
+      const existing=tracks.find(track=>track.yt===result.yt);
+      if(existing)Object.assign(existing,result);
+      else tracks.push(result);
+    });
+    renderSearchCategories();
+    render(results);
+    renderHomeTrendingTrack(results);
+    document.getElementById('searchStatus').innerText=
+      '✅ '+results.length+' tracks • ranked by total YouTube views';
+  }catch(error){
+    document.getElementById('searchStatus').innerText='❌ '+error.message;
+    showToast('Top 100 Uganda error: '+error.message);
+  }
+}
 function refreshTrending(){loadTrendingUganda(); showToast('🔄 Refreshing + Re-mixing...')}
 async function youtubeSearch(preset,searchType){
   const input=document.getElementById('searchInput');
@@ -1742,19 +1842,152 @@ function renderArtistPopularTracks(artist,fallbackIndex){
     container.appendChild(row);
   });
 }
+function normalizeArtistFollowName(artist){return (artist||'Unknown artist').trim().toLowerCase()}
+function renderFollowedArtists(){
+  const container=document.getElementById('followedArtistsList');
+  const count=document.getElementById('followedArtistCount');
+  if(!container||!count)return;
+  container.replaceChildren();
+  const prefix='muziki_followed_artist_';
+  const entries=[];
+  try{
+    for(let index=0;index<localStorage.length;index++){
+      const key=localStorage.key(index);
+      if(!key||!key.startsWith(prefix))continue;
+      const saved=localStorage.getItem(key);
+      if(saved===null)continue;
+      if(saved==='true'){
+        const artistId=decodeURIComponent(key.slice(prefix.length));
+        const track=tracks.find(item=>normalizeArtistFollowName(item.artist)===artistId)||null;
+        entries.push({key,artist:track?.artist||artistId,track,followedAt:''});
+        continue;
+      }
+      const entry=JSON.parse(saved);
+      if(!entry||typeof entry.artist!=='string'||!entry.track||typeof entry.track.yt!=='string'||typeof entry.track.title!=='string'||typeof entry.track.artist!=='string'){
+        throw new Error('A followed artist entry has an invalid format.');
+      }
+      let trackIndex=tracks.findIndex(item=>item.yt===entry.track.yt);
+      if(trackIndex<0){tracks.push(entry.track);trackIndex=tracks.length-1}
+      entries.push({key,artist:entry.artist,track:tracks[trackIndex],followedAt:entry.followedAt||''});
+    }
+  }catch(error){
+    count.innerText='—';
+    const message=document.createElement('p');
+    message.className='followed-artist-empty';
+    message.innerText='Followed artists could not be loaded: '+error.message;
+    container.appendChild(message);
+    console.error('Could not load followed artists:',error);
+    return;
+  }
+  entries.sort((a,b)=>{
+    const aTime=Date.parse(a.followedAt)||0;
+    const bTime=Date.parse(b.followedAt)||0;
+    return bTime-aTime;
+  });
+  count.innerText=String(entries.length);
+  if(!entries.length){
+    const empty=document.createElement('p');
+    empty.className='followed-artist-empty';
+    empty.innerText='Open an artist profile and choose Follow Artist to see them here.';
+    container.appendChild(empty);
+    return;
+  }
+  entries.forEach(entry=>{
+    const row=document.createElement('div');
+    row.className='followed-artist-row';
+    const openButton=document.createElement('button');
+    openButton.type='button';
+    openButton.className='followed-artist-open';
+    openButton.setAttribute('aria-label','Open '+entry.artist+' artist profile');
+    if(entry.track){
+      const image=document.createElement('img');
+      image.src=entry.track.thumb||thumb(entry.track);
+      image.alt='';
+      image.loading='lazy';
+      openButton.appendChild(image);
+    }
+    const copy=document.createElement('span');
+    copy.className='followed-artist-copy';
+    const name=document.createElement('strong');
+    name.innerText=entry.artist;
+    const status=document.createElement('span');
+    status.innerText='Following';
+    copy.append(name,status);
+    openButton.appendChild(copy);
+    openButton.disabled=!entry.track;
+    if(entry.track){
+      openButton.addEventListener('click',()=>{
+        const trackIndex=tracks.findIndex(item=>item.yt===entry.track.yt);
+        if(trackIndex>=0)openArtistProfile(trackIndex);
+      });
+    }
+    const unfollowButton=document.createElement('button');
+    unfollowButton.type='button';
+    unfollowButton.className='followed-artist-remove';
+    unfollowButton.setAttribute('aria-label','Unfollow '+entry.artist);
+    unfollowButton.innerText='Unfollow';
+    unfollowButton.addEventListener('click',()=>unfollowArtist(entry.key,entry.artist));
+    row.append(openButton,unfollowButton);
+    container.appendChild(row);
+  });
+}
 function setArtistFollowButton(){
   const button=document.getElementById('artistProfileFollow');
-  const isFollowing=activeArtistProfileFollowKey&&localStorage.getItem(activeArtistProfileFollowKey)==='true';
-  button.setAttribute('aria-pressed',String(Boolean(isFollowing)));
-  button.innerText=isFollowing?'Following':'Follow';
+  try{
+    const isFollowing=Boolean(activeArtistProfileFollowKey&&localStorage.getItem(activeArtistProfileFollowKey)!==null);
+    button.disabled=false;
+    button.setAttribute('aria-pressed',String(isFollowing));
+    button.setAttribute('aria-label',isFollowing?'Unfollow this artist':'Follow this artist');
+    button.innerText=isFollowing?'Following':'Follow Artist';
+  }catch(error){
+    button.disabled=true;
+    showToast('❌ Could not load follow status: '+error.message);
+    console.error('Could not load artist follow status:',error);
+  }
+}
+function unfollowArtist(key,artist){
+  try{
+    localStorage.removeItem(key);
+    if(activeArtistProfileFollowKey===key)setArtistFollowButton();
+    renderFollowedArtists();
+    showToast('Unfollowed '+artist);
+  }catch(error){
+    showToast('❌ Could not unfollow '+artist+': '+error.message);
+    console.error('Could not unfollow artist:',error);
+  }
 }
 function toggleArtistFollow(){
   if(!activeArtistProfileFollowKey)return;
   const button=document.getElementById('artistProfileFollow');
   const isFollowing=button.getAttribute('aria-pressed')==='true';
-  if(isFollowing)localStorage.removeItem(activeArtistProfileFollowKey);
-  else localStorage.setItem(activeArtistProfileFollowKey,'true');
-  setArtistFollowButton();
+  const track=tracks[activeArtistProfileTrackIndex];
+  if(!isFollowing&&!track){showToast('❌ Artist details are unavailable.');return}
+  try{
+    if(isFollowing){
+      localStorage.removeItem(activeArtistProfileFollowKey);
+    }else{
+      const artist=document.getElementById('artistProfileName').innerText||track.artist||'Unknown artist';
+      localStorage.setItem(activeArtistProfileFollowKey,JSON.stringify({
+        artist,
+        followedAt:new Date().toISOString(),
+        track:{
+          title:track.title,
+          artist:track.artist,
+          channelId:activeArtistProfileChannelId||track.channelId||'',
+          genre:track.genre||'Uganda',
+          yt:track.yt,
+          thumb:track.thumb||'',
+          plays:Number.isFinite(track.plays)?track.plays:0
+        }
+      }));
+    }
+    setArtistFollowButton();
+    renderFollowedArtists();
+    showToast(isFollowing?'Unfollowed '+(track?.artist||'artist'):'Following '+(track?.artist||'artist'));
+  }catch(error){
+    showToast('❌ Could not update artist follow: '+error.message);
+    console.error('Could not update artist follow:',error);
+  }
 }
 function renderArtistMedia(containerId,items,emptyMessage){
   const container=document.getElementById(containerId);
