@@ -247,6 +247,7 @@ body.light .app-shell.view-results #songs .card h3{color:#fff}
 .home-trending-copy strong,.home-trending-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-trending-copy strong{font-size:15px}
 .home-trending-copy span{margin-top:6px;color:#b3b3b3;font-size:13px}
+.home-trending-comments{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:transparent;color:#fff;font-size:15px;cursor:pointer}
 .home-trending-play{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:0;border-radius:50%;background:#fff;color:#111;font-size:14px;cursor:pointer}
 .artist-promotion-card{margin-top:26px;padding:15px;border-radius:15px;background:#19273d}
 .artist-promotion-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -482,6 +483,7 @@ body.light .lyrics-search-box input{background:#f2f2f2 !important;color:#111 !im
 .song-comments-note{color:#9ba8b9;font-size:11px}
 .song-comments-submit{justify-self:end;min-height:38px;padding:9px 16px;border:0;border-radius:20px;background:#b847ec;color:#16091e;font-weight:bold;cursor:pointer}
 .song-comments-status{color:#ffb4b4;font-size:12px}
+.song-comments-success{color:#6be0a4}
 body.light .song-comments-panel{background:#fff;color:#111}
 body.light .song-comments-track,body.light .song-comments-empty,body.light .song-comments-error,body.light .song-comment-meta time,body.light .song-comments-note{color:#666}
 body.light .song-comment{background:#f4f4f6;border-color:#ddd}
@@ -859,7 +861,7 @@ let tracks=[
   {title:"Dance Tonight UG", artist:"Melo", genre:"Afrobeats", yt:"fJ9rUzIMcZQ", plays:6900, thumb:""},
 ];
 const defaultTracks=tracks.slice();
-let liked=new Set(), i=0, player=null, playerReady=false, pendingPlayIndex=null, isPlaying=false, currentList=tracks, queuedNextTrack=null;
+let liked=new Set(), i=0, player=null, playerReady=false, pendingPlayIndex=null, isPlaying=false, currentList=tracks, queuedNextTrack=null, activeSongCommentsYt=null, songCommentsReturnFocus=null;
 let searchSuggestionItems=[],activeSearchSuggestion=-1;
 let mp3Only = true;
 let artistListenerRequests=new Set(),artistListenerLastRecordedAt=new Map(),activeArtistProfileChannelId=null;
@@ -933,7 +935,7 @@ function render(list,containerId='songs'){
   list.forEach((t,idx)=>{
     let globalIdx=tracks.findIndex(track=>track.yt===t.yt); let heart=liked.has(globalIdx)?'❤️':'♡';
     let rank = `<div class="rank-badge">#${idx+1}</div>`;
-    songsContainer.innerHTML+=`<div class="card">${rank}<img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p class="card-artist"><button class="artist-link" type="button" onclick="openArtistProfile(${globalIdx})">🎤 ${t.artist}</button></p><p class="card-stats">${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
+    songsContainer.innerHTML+=`<div class="card">${rank}<button class="card-comments-button" type="button" aria-label="Open comments for this song" title="Comments" onclick="openSongComments(${globalIdx})">💬</button><img src="${thumb(t)}" onclick="play(${globalIdx})"><h3>${heart} ${t.title}</h3><p class="card-artist"><button class="artist-link" type="button" onclick="openArtistProfile(${globalIdx})">🎤 ${t.artist}</button></p><p class="card-stats">${t.genre||'Uganda'} • 👁️ ${(t.plays||0).toLocaleString()} views</p><div class="card-btns"><button class="play-btn" onclick="play(${globalIdx})">▶ Play MP3</button><button class="lyrics-btn" onclick="showLyricsFor(${globalIdx})">🎤 Lyrics</button><button class="playlist-btn" onclick="openPlaylistPicker(${globalIdx})">＋ Playlist</button></div></div>`;
   });
   document.getElementById('likeCount').innerText=liked.size;
   updateUpcomingTrack();
@@ -1044,7 +1046,13 @@ function renderHomeTrendingTrack(list=tracks){
   playButton.setAttribute('aria-label','Play '+track.title+' by '+track.artist);
   playButton.innerText='▶';
   playButton.addEventListener('click',()=>play(trackIndex));
-  row.append(artwork,copy,playButton);
+  const commentsButton=document.createElement('button');
+  commentsButton.type='button';
+  commentsButton.className='home-trending-comments';
+  commentsButton.setAttribute('aria-label','Comments for '+track.title);
+  commentsButton.innerText='💬';
+  commentsButton.addEventListener('click',()=>openSongComments(trackIndex));
+  row.append(artwork,copy,commentsButton,playButton);
   container.appendChild(row);
 }
 renderHomeCategories();
@@ -1201,6 +1209,108 @@ function selectSearchSuggestion(suggestion){
 
 function openLyrics(){document.getElementById('lyricsModal').style.display='flex'}
 function closeLyrics(){document.getElementById('lyricsModal').style.display='none'}
+function songCommentsStorageKey(track){return 'muziki_song_comments_'+encodeURIComponent(track.yt)}
+function readSongComments(track){
+  const saved=localStorage.getItem(songCommentsStorageKey(track));
+  if(saved===null)return [];
+  let comments;
+  try{comments=JSON.parse(saved)}
+  catch(error){console.error('Could not parse saved song comments:',error);throw new Error('Saved comments for this song could not be read.')}
+  if(!Array.isArray(comments)||!comments.every(comment=>comment&&typeof comment.text==='string'&&typeof comment.createdAt==='string')){
+    throw new Error('Saved comments for this song have an invalid format.')
+  }
+  return comments;
+}
+function openSongComments(trackIndex){
+  const track=tracks[trackIndex];
+  if(!track||!track.yt){showToast('❌ Comments are unavailable for this song.');return}
+  activeSongCommentsYt=track.yt;
+  songCommentsReturnFocus=document.activeElement;
+  document.getElementById('songCommentsTrack').innerText=track.title+' • '+track.artist;
+  document.getElementById('songCommentsStatus').hidden=true;
+  document.getElementById('songCommentsStatus').className='song-comments-status';
+  document.getElementById('songCommentInput').value='';
+  document.getElementById('songCommentsModal').hidden=false;
+  renderSongComments();
+  document.getElementById('songCommentInput').focus();
+}
+function renderSongComments(){
+  const track=tracks.find(item=>item.yt===activeSongCommentsYt);
+  const list=document.getElementById('songCommentsList');
+  const count=document.getElementById('songCommentsCount');
+  list.replaceChildren();
+  if(!track){list.innerText='This song is no longer available.';return}
+  let comments;
+  try{comments=readSongComments(track)}
+  catch(error){
+    const message=document.createElement('p');
+    message.className='song-comments-error';
+    message.innerText=error.message;
+    list.appendChild(message);
+    document.getElementById('songCommentsStatus').innerText=error.message;
+    document.getElementById('songCommentsStatus').hidden=false;
+    count.innerText='0';
+    console.error('Could not load song comments:',error);
+    return;
+  }
+  count.innerText=String(comments.length);
+  if(!comments.length){
+    const empty=document.createElement('p');
+    empty.className='song-comments-empty';
+    empty.innerText='No comments yet. Be the first to share your thoughts.';
+    list.appendChild(empty);
+    return;
+  }
+  comments.slice().reverse().forEach(comment=>{
+    const article=document.createElement('article');
+    article.className='song-comment';
+    article.setAttribute('role','listitem');
+    const meta=document.createElement('div');
+    meta.className='song-comment-meta';
+    const author=document.createElement('strong');
+    author.innerText=comment.author||'Listener';
+    const time=document.createElement('time');
+    const createdAt=new Date(comment.createdAt);
+    time.dateTime=comment.createdAt;
+    time.innerText=Number.isNaN(createdAt.getTime())?'':createdAt.toLocaleString();
+    const text=document.createElement('p');
+    text.className='song-comment-text';
+    text.innerText=comment.text;
+    meta.append(author,time);
+    article.append(meta,text);
+    list.appendChild(article);
+  });
+}
+function addSongComment(){
+  const track=tracks.find(item=>item.yt===activeSongCommentsYt);
+  const input=document.getElementById('songCommentInput');
+  const status=document.getElementById('songCommentsStatus');
+  const text=input.value.trim();
+  if(!track){status.innerText='This song is no longer available.';status.hidden=false;return}
+  if(!text){status.innerText='Write a comment before posting.';status.hidden=false;input.focus();return}
+  if(text.length>500){status.innerText='Comments must be 500 characters or fewer.';status.hidden=false;return}
+  try{
+    const comments=readSongComments(track);
+    comments.push({author:'You',text,createdAt:new Date().toISOString()});
+    localStorage.setItem(songCommentsStorageKey(track),JSON.stringify(comments));
+    input.value='';
+    renderSongComments();
+    status.className='song-comments-status song-comments-success';
+    status.innerText='Comment posted.';
+    status.hidden=false;
+  }catch(error){
+    status.className='song-comments-status';
+    status.innerText='Could not save comment: '+error.message;
+    status.hidden=false;
+    console.error('Could not save song comment:',error);
+  }
+}
+function closeSongComments(){
+  document.getElementById('songCommentsModal').hidden=true;
+  activeSongCommentsYt=null;
+  if(songCommentsReturnFocus&&songCommentsReturnFocus.isConnected)songCommentsReturnFocus.focus();
+  songCommentsReturnFocus=null;
+}
 function normalizeLyricsMatch(value){return value.toLowerCase().replace(/[^a-z0-9]+/g,'').trim()}
 async function searchLrclibLyrics(artist,title){
   const params=new URLSearchParams({artist_name:artist,track_name:title});
@@ -2202,8 +2312,11 @@ async function likeCurrent(){
   }finally{likeSavePending=false}
 }
 function openYouTube(){window.open('https://www.youtube.com/watch?v='+tracks[i].yt,'_blank')}
-function addComment(){let v=document.getElementById('commentInput').value.trim(); if(!v) return; document.getElementById('commentList').innerHTML+=`<p><b>You:</b> ${v}</p>`; document.getElementById('commentInput').value=''; showToast('💬 Comment posted!')}
 function showToast(m){let n=document.getElementById('notif'); n.innerText=m; n.style.display='block'; setTimeout(()=>n.style.display='none',3500)}
+document.getElementById('songCommentsForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  addSongComment();
+});
 document.getElementById('seekBar').addEventListener('change',event=>{
   if(playerReady&&player)player.seekTo(Number(event.target.value),true);
 });
@@ -2212,6 +2325,8 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
+  const songCommentsModal=document.getElementById('songCommentsModal');
+  if(songCommentsModal&&!songCommentsModal.hidden){closeSongComments();return}
   const queuePanel=document.getElementById('playerQueuePanel');
   if(queuePanel&&!queuePanel.hidden){togglePlayerQueue(false);return}
   if(!document.getElementById('artistProfileModal').hidden)closeArtistProfile();
