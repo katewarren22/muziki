@@ -519,6 +519,38 @@ body.light .song-comments-form textarea{background:#f5f5f6;color:#111;border-col
 body.light .song-comments-close{color:#111;border-color:#ccc}
 body.light .playlist-items button{background:#fff;color:#111;border-color:#ddd}
 body.light .playlist-modal-box{background:#fff;color:#111}
+.ad-break-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:18px;background:rgba(2,7,13,.94);backdrop-filter:blur(8px)}
+.ad-break-modal[hidden]{display:none}
+.ad-break-panel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;width:min(100%,520px);min-height:min(72vh,620px);padding:58px 25px 30px;overflow:hidden;border:1px solid rgba(255,255,255,.15);border-radius:26px;background:radial-gradient(ellipse at 50% 33%,rgba(30,145,204,.24),transparent 42%),linear-gradient(145deg,#101728,#080a12 72%);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.65)}
+.ad-break-panel:before{position:absolute;inset:-60%;z-index:-1;content:"";background:conic-gradient(from 25deg,transparent 0 25%,rgba(89,65,191,.16) 32%,transparent 42% 65%,rgba(20,176,199,.14) 75%,transparent 86%);animation:ad-break-orbit 18s linear infinite}
+.ad-break-label{position:absolute;top:17px;left:18px;padding:6px 9px;border:1px solid rgba(255,255,255,.2);border-radius:20px;color:#c5c8d3;font-size:9px;font-weight:bold;letter-spacing:1.2px}
+.ad-break-skip{position:absolute;top:14px;right:14px;min-height:34px;padding:7px 12px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(255,255,255,.09);color:#fff;font-size:11px;font-weight:bold;cursor:pointer}
+.ad-break-skip:disabled{color:#b0b3bd;cursor:default;opacity:.76}
+.ad-break-visual{position:relative;display:grid;place-items:center;width:178px;height:178px;margin-bottom:22px}
+.ad-break-disc{width:126px;height:126px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:repeating-radial-gradient(circle,#111725 0 4px,#344059 5px 7px);box-shadow:0 0 42px rgba(48,157,221,.24);animation:ad-break-spin 9s linear infinite}
+.ad-break-disc:after{position:absolute;top:50%;left:50%;width:48px;height:48px;content:"";transform:translate(-50%,-50%);border:7px solid #d5f0ff;border-radius:50%;background:linear-gradient(145deg,#49d5e8,#7164df);box-shadow:0 0 28px rgba(84,206,244,.7)}
+.ad-break-pulse{position:absolute;width:162px;height:162px;border:1px solid rgba(116,213,255,.4);border-radius:50%;animation:ad-break-pulse 2.4s ease-out infinite}
+.ad-break-note{position:absolute;color:#fff;font-size:54px;font-weight:bold;text-shadow:0 0 23px rgba(116,213,255,.8);animation:ad-break-float 2.2s ease-in-out infinite}
+.ad-break-brand{margin-bottom:10px;color:#86ddff;font-size:11px;font-weight:bold;letter-spacing:3px}
+.ad-break-panel h2{max-width:390px;font-size:clamp(25px,6vw,36px);line-height:1.08;letter-spacing:-.7px}
+.ad-break-copy{max-width:340px;margin-top:12px;color:#c6cad5;font-size:14px;line-height:1.5}
+.ad-break-equalizer{display:flex;align-items:center;gap:5px;height:28px;margin:20px 0 16px}
+.ad-break-equalizer span{width:4px;height:9px;border-radius:5px;background:linear-gradient(#72e8ff,#8c70f4);animation:ad-break-bars .8s ease-in-out infinite alternate}
+.ad-break-equalizer span:nth-child(2n){height:18px;animation-delay:.2s}
+.ad-break-equalizer span:nth-child(3n){height:25px;animation-delay:.4s}
+.ad-break-equalizer span:nth-child(4n){animation-delay:.1s}
+.ad-break-progress{width:min(100%,300px);height:3px;overflow:hidden;border-radius:4px;background:rgba(255,255,255,.18)}
+.ad-break-progress span{display:block;width:0;height:100%;border-radius:4px;background:#80e7ff}
+.ad-break-modal:not([hidden]) .ad-break-progress span{animation:ad-break-progress 8s linear forwards}
+.ad-break-footnote{margin-top:11px;color:#858b99;font-size:10px}
+@keyframes ad-break-orbit{to{transform:rotate(360deg)}}
+@keyframes ad-break-spin{to{transform:rotate(360deg)}}
+@keyframes ad-break-pulse{0%{transform:scale(.82);opacity:.75}100%{transform:scale(1.12);opacity:0}}
+@keyframes ad-break-float{0%,100%{transform:translateY(4px) rotate(-8deg)}50%{transform:translateY(-5px) rotate(8deg)}}
+@keyframes ad-break-bars{to{transform:scaleY(.38);opacity:.56}}
+@keyframes ad-break-progress{to{width:100%}}
+@media(max-width:480px){.ad-break-modal{padding:12px}.ad-break-panel{min-height:min(68vh,560px);padding:54px 19px 25px;border-radius:22px}.ad-break-visual{width:152px;height:152px}.ad-break-disc{width:112px;height:112px}.ad-break-pulse{width:142px;height:142px}}
+@media(prefers-reduced-motion:reduce){.ad-break-panel:before,.ad-break-disc,.ad-break-pulse,.ad-break-note,.ad-break-equalizer span,.ad-break-modal:not([hidden]) .ad-break-progress span{animation:none!important}.ad-break-modal:not([hidden]) .ad-break-progress span{width:100%}}
 .app-shell{display:flex;flex:1;min-width:0;min-height:0}
 .app-shell[hidden]{display:none}
 </style>
@@ -539,6 +571,23 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 
 <div id="appShell" class="app-shell view-listen" hidden>
 <div id="notif" class="notif"></div>
+<div id="adBreakModal" class="ad-break-modal" hidden role="dialog" aria-modal="true" aria-labelledby="adBreakTitle" aria-describedby="adBreakDescription" tabindex="-1">
+  <section class="ad-break-panel">
+    <span class="ad-break-label">ADVERTISEMENT</span>
+    <button id="skipAdvertisementButton" class="ad-break-skip" type="button" disabled onclick="skipAdvertisement()">Skip in 5s</button>
+    <div class="ad-break-visual" aria-hidden="true">
+      <span class="ad-break-pulse"></span>
+      <span class="ad-break-disc"></span>
+      <span class="ad-break-note">♫</span>
+    </div>
+    <p class="ad-break-brand">MUZIKI • UGANDA</p>
+    <h2 id="adBreakTitle">Good music deserves a home.</h2>
+    <p id="adBreakDescription" class="ad-break-copy">Discover Uganda's next hit, meet the artists behind it, and keep your music moving with Muziki.</p>
+    <div class="ad-break-equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="ad-break-progress" aria-hidden="true"><span></span></div>
+    <p id="adBreakStatus" class="ad-break-footnote" role="status" aria-live="polite">A short Muziki promo. Your song resumes after the ad.</p>
+  </section>
+</div>
 
 <div id="lyricsModal" class="lyrics-modal" onclick="if(event.target==this) closeLyrics()">
   <div class="lyrics-box">
@@ -889,6 +938,7 @@ const SUPABASE_URL = "https://bzepsxlzsspcmrajwufm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_r0BxuLV9wYIDoWVDeI74jA_WsBLGysx";
 let supabaseClient = null, currentUser = null, playlists = [], activePlaylistId = null, activePlaylistInLibrary = false, pendingTrackIndex = null;
 const LIKED_PLAYLIST_NAME = 'Liked Songs';
+const AD_PLAY_INTERVAL=10, AD_SKIP_DELAY_MS=5000, AD_DURATION_MS=8000;
 let likeSavePending = false;
 let authMode = 'signin';
 let API_KEY = localStorage.getItem('muziki_yt_key') || 'AIzaSyBiUkf64lYgZXWdkjI8KJnyn_h_bdCaU5E';
@@ -902,6 +952,7 @@ let tracks=[
 ];
 const defaultTracks=tracks.slice();
 let liked=new Set(), i=0, player=null, playerReady=false, pendingPlayIndex=null, isPlaying=false, currentList=tracks, queuedNextTrack=null, activeSongCommentsYt=null, songCommentsReturnFocus=null;
+let adPlayCount=0, adBreakPending=false, adPlaySessionId=0, adCountedPlaySessionId=0, adLastCountedVideoId=null, activeAdBreak=null;
 let recentlyPlayed=[];
 let searchSuggestionItems=[],activeSearchSuggestion=-1;
 let mp3Only = true;
@@ -1066,6 +1117,98 @@ function recordRecentlyPlayed(track){
     console.error('Could not save recently played:',error);
   }
   renderRecentlyPlayed();
+}
+function adPlayCountStorageKey(){return 'muziki_ad_play_count_v1_'+(currentUser?.id||'guest')}
+function adBreakPendingStorageKey(){return 'muziki_ad_pending_v1_'+(currentUser?.id||'guest')}
+function loadAdPlayCount(){
+  try{
+    const saved=localStorage.getItem(adPlayCountStorageKey());
+    const count=saved===null?0:Number(saved);
+    const savedPending=localStorage.getItem(adBreakPendingStorageKey());
+    if(saved!==null&&(!/^\d+$/.test(saved)||!Number.isSafeInteger(count)||count<0)){
+      throw new Error('Saved advertisement play count is invalid.');
+    }
+    if(savedPending!==null&&savedPending!=='0'&&savedPending!=='1'){
+      throw new Error('Saved advertisement status is invalid.');
+    }
+    adPlayCount=count%AD_PLAY_INTERVAL;
+    adBreakPending=savedPending==='1'||count>=AD_PLAY_INTERVAL;
+  }catch(error){
+    adPlayCount=0;
+    adBreakPending=false;
+    showToast('❌ Could not load ad play count: '+error.message);
+    console.error('Could not load ad play count:',error);
+  }
+}
+function saveAdPlayCount(){
+  try{
+    localStorage.setItem(adPlayCountStorageKey(),String(adPlayCount));
+    localStorage.setItem(adBreakPendingStorageKey(),adBreakPending?'1':'0');
+  }catch(error){
+    showToast('❌ Could not save ad play count: '+error.message);
+    console.error('Could not save ad play count:',error);
+  }
+}
+function startAdBreak(videoId,afterAd=null){
+  if(activeAdBreak||!playerReady||!player)return;
+  const modal=document.getElementById('adBreakModal');
+  const skipButton=document.getElementById('skipAdvertisementButton');
+  const status=document.getElementById('adBreakStatus');
+  if(adBreakPending){
+    adBreakPending=false;
+    saveAdPlayCount();
+  }
+  activeAdBreak={videoId,afterAd,returnFocus:document.activeElement,startedAt:Date.now(),skipTimer:null,finishTimer:null};
+  isPlaying=false;
+  skipButton.disabled=true;
+  skipButton.innerText='Skip in 5s';
+  status.innerText='A short Muziki promo. Your song resumes after the ad.';
+  modal.hidden=false;
+  modal.focus();
+  player.pauseVideo();
+  updatePlayButtons(false);
+  activeAdBreak.skipTimer=setTimeout(()=>{
+    if(!activeAdBreak)return;
+    skipButton.disabled=false;
+    skipButton.innerText='Skip ad';
+    status.innerText='You can skip now, or the song will resume automatically.';
+  },AD_SKIP_DELAY_MS);
+  activeAdBreak.finishTimer=setTimeout(finishAdBreak,AD_DURATION_MS);
+}
+function finishAdBreak(resumeSong=true){
+  if(!activeAdBreak)return;
+  const ad=activeAdBreak;
+  clearTimeout(ad.skipTimer);
+  clearTimeout(ad.finishTimer);
+  activeAdBreak=null;
+  const modal=document.getElementById('adBreakModal');
+  modal.hidden=true;
+  if(ad.returnFocus?.isConnected&&!modal.contains(ad.returnFocus))ad.returnFocus.focus();
+  if(!resumeSong)return;
+  if(ad.afterAd){
+    ad.afterAd();
+    return;
+  }
+  const currentVideoId=playerReady&&player?player.getVideoData?.()?.video_id:null;
+  if(currentVideoId===ad.videoId){
+    player.playVideo();
+  }
+}
+function skipAdvertisement(){
+  if(!activeAdBreak||Date.now()-activeAdBreak.startedAt<AD_SKIP_DELAY_MS)return;
+  finishAdBreak();
+}
+function recordAdSongPlay(videoId){
+  const newPlaySession=adPlaySessionId!==adCountedPlaySessionId;
+  if(!videoId||(!newPlaySession&&videoId===adLastCountedVideoId))return;
+  if(newPlaySession)adCountedPlaySessionId=adPlaySessionId;
+  adLastCountedVideoId=videoId;
+  adPlayCount++;
+  if(adPlayCount>=AD_PLAY_INTERVAL){
+    adPlayCount=0;
+    adBreakPending=true;
+  }
+  saveAdPlayCount();
 }
 renderRecentlyPlayed();
 render(tracks);
@@ -2191,13 +2334,16 @@ async function showSignedInApp(user){
   document.getElementById('authScreen').style.display='none';
   document.getElementById('appShell').hidden=false;
   if(changedUser){
+    loadAdPlayCount();
     loadRecentlyPlayed();
     await loadPlaylists();
     loadTrendingUganda();
   }
 }
 function showSignedOutScreen(){
+  finishAdBreak(false);
   currentUser=null;
+  loadAdPlayCount();
   playlists=[];
   activePlaylistId=null;
   activePlaylistInLibrary=false;
@@ -2546,14 +2692,30 @@ function onPlayerReady(){
   }
 }
 function onState(e){
-  if(e.data===YT.PlayerState.ENDED){next();return}
+  if(e.data===YT.PlayerState.ENDED){
+    adLastCountedVideoId=null;
+    if(activeAdBreak){activeAdBreak.afterAd=()=>next();return}
+    if(adBreakPending){
+      startAdBreak(e.target.getVideoData()?.video_id,()=>next());
+      return;
+    }
+    next();
+    return;
+  }
   if(e.data===YT.PlayerState.PLAYING){
+    if(activeAdBreak){
+      isPlaying=false;
+      player.pauseVideo();
+      updatePlayButtons(false);
+      return;
+    }
     isPlaying=true;
     const videoId=e.target.getVideoData()?.video_id;
     const playingTrack=tracks.find(track=>track.yt===videoId);
     if(playingTrack){
       recordArtistListen(playingTrack);
       recordRecentlyPlayed(playingTrack);
+      recordAdSongPlay(videoId);
     }
   }
   if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.CUED)isPlaying=false;
@@ -2572,7 +2734,13 @@ function onPlayerError(event){
   }
 }
 function play(idx){
+  if(activeAdBreak)return;
   if(!Number.isInteger(idx)||idx<0||idx>=tracks.length){showToast('❌ Song is unavailable.');return}
+  if(adBreakPending&&playerReady&&player){
+    startAdBreak(tracks[idx].yt,()=>play(idx));
+    return;
+  }
+  adPlaySessionId++;
   i=idx;
   let t=tracks[i];
   updateUpcomingTrack();
@@ -2594,6 +2762,7 @@ function play(idx){
   updatePlayButtons(true);
 }
 function togglePlay(){
+  if(activeAdBreak)return;
   if(window.location.protocol==='file:'){showToast('Open this app from http://localhost to play songs.');return}
   if(!playerReady){pendingPlayIndex=i;showToast('Player is loading. This song will start when ready.');return}
   if(isPlaying)player.pauseVideo();
@@ -2611,12 +2780,14 @@ function currentListIndex(){
   return currentTrack?currentList.findIndex(track=>track.yt===currentTrack.yt):-1;
 }
 function next(){
+  if(activeAdBreak)return;
   if(!currentList.length){showToast('❌ No songs in this list.');return}
   if(!queuedNextTrack)updateUpcomingTrack();
   const nextIndex=currentList.findIndex(track=>track.yt===queuedNextTrack?.yt);
   playCurrentListTrack(nextIndex<0?0:nextIndex);
 }
 function prev(){
+  if(activeAdBreak)return;
   if(!currentList.length){showToast('❌ No songs in this list.');return}
   const currentIndex=currentListIndex();
   if(shuffleOn){
