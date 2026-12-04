@@ -249,6 +249,15 @@ body.light .app-shell.view-results #songs .card h3{color:#fff}
 .home-trending-copy span{margin-top:6px;color:#b3b3b3;font-size:13px}
 .home-trending-comments{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:transparent;color:#fff;font-size:15px;cursor:pointer}
 .home-trending-play{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:0;border-radius:50%;background:#fff;color:#111;font-size:14px;cursor:pointer}
+.recently-played-section{margin:19px 0}
+.recently-played-section h2,.recently-played-section h3{margin:0 0 11px;font-size:18px}
+.recently-played-list{display:flex;gap:12px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+.recently-played-track{display:flex;flex-direction:column;align-items:flex-start;gap:5px;width:112px;flex:none;padding:0;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer}
+.recently-played-track img{width:112px;height:112px;object-fit:cover;border-radius:11px;background:#1a2030}
+.recently-played-track strong,.recently-played-track span{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recently-played-track strong{font-size:12px}
+.recently-played-track span{color:#aeb5c0;font-size:11px}
+.recently-played-empty{padding:10px 0;color:#aeb5c0;font-size:13px}
 .artist-promotion-card{margin-top:26px;padding:15px;border-radius:15px;background:#19273d}
 .artist-promotion-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .artist-promotion-heading h2{font-size:16px}
@@ -691,6 +700,10 @@ body.light .playlist-modal-box{background:#fff;color:#111}
         <h2 id="homeTrendingTitle">Trending songs</h2>
         <div id="homeTrendingTrack"></div>
       </section>
+      <section id="homeRecentlyPlayed" class="recently-played-section" aria-labelledby="homeRecentlyPlayedTitle" hidden>
+        <h2 id="homeRecentlyPlayedTitle">Recently played</h2>
+        <div id="homeRecentlyPlayedList" class="recently-played-list" aria-label="Recently played songs"></div>
+      </section>
       <section class="artist-promotion-card" aria-labelledby="artistPromotionTitle">
         <div class="artist-promotion-heading">
           <h2 id="artistPromotionTitle">Artist promotion</h2>
@@ -707,6 +720,10 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 
     <div class="library-section" style="background:#16233A;padding:14px;border-radius:12px;margin-bottom:14px">
     <h3>📚 My Library</h3>
+    <section class="recently-played-section" aria-labelledby="libraryRecentlyPlayedTitle">
+      <h3 id="libraryRecentlyPlayedTitle">Recently played</h3>
+      <div id="libraryRecentlyPlayedList" class="recently-played-list" aria-label="Recently played songs"></div>
+    </section>
     <div id="playlistItemsMain" class="playlist-items"></div>
     <div id="libraryPlaylistDetail" hidden style="margin-top:12px;padding-top:12px;border-top:1px solid #33445a">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -862,6 +879,7 @@ let tracks=[
 ];
 const defaultTracks=tracks.slice();
 let liked=new Set(), i=0, player=null, playerReady=false, pendingPlayIndex=null, isPlaying=false, currentList=tracks, queuedNextTrack=null, activeSongCommentsYt=null, songCommentsReturnFocus=null;
+let recentlyPlayed=[];
 let searchSuggestionItems=[],activeSearchSuggestion=-1;
 let mp3Only = true;
 let artistListenerRequests=new Set(),artistListenerLastRecordedAt=new Map(),activeArtistProfileChannelId=null;
@@ -940,6 +958,93 @@ function render(list,containerId='songs'){
   document.getElementById('likeCount').innerText=liked.size;
   updateUpcomingTrack();
 }
+function createRecentlyPlayedButton(entry){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='recently-played-track';
+  button.setAttribute('aria-label','Play '+entry.title+' by '+entry.artist);
+  const artwork=document.createElement('img');
+  artwork.src=thumb(entry);
+  artwork.alt='';
+  artwork.loading='lazy';
+  const title=document.createElement('strong');
+  title.innerText=entry.title;
+  const artist=document.createElement('span');
+  artist.innerText=entry.artist;
+  button.append(artwork,title,artist);
+  button.addEventListener('click',()=>{
+    const trackIndex=tracks.findIndex(track=>track.yt===entry.yt);
+    if(trackIndex<0){showToast('❌ This recently played song is unavailable.');return}
+    play(trackIndex);
+  });
+  return button;
+}
+function renderRecentlyPlayed(){
+  const homeSection=document.getElementById('homeRecentlyPlayed');
+  const homeList=document.getElementById('homeRecentlyPlayedList');
+  const libraryList=document.getElementById('libraryRecentlyPlayedList');
+  if(homeSection)homeSection.hidden=recentlyPlayed.length===0;
+  [homeList,libraryList].forEach((container,index)=>{
+    if(!container)return;
+    container.replaceChildren();
+    if(!recentlyPlayed.length){
+      if(index===1){
+        const empty=document.createElement('p');
+        empty.className='recently-played-empty';
+        empty.innerText='Songs you play will appear here.';
+        container.appendChild(empty);
+      }
+      return;
+    }
+    recentlyPlayed.forEach(entry=>container.appendChild(createRecentlyPlayedButton(entry)));
+  });
+}
+function recentlyPlayedStorageKey(){return 'muziki_recently_played_v1_'+(currentUser?.id||'guest')}
+function loadRecentlyPlayed(){
+  recentlyPlayed=[];
+  try{
+    const saved=localStorage.getItem(recentlyPlayedStorageKey());
+    if(saved!==null){
+      const entries=JSON.parse(saved);
+      if(!Array.isArray(entries)||!entries.every(entry=>
+        entry&&typeof entry.yt==='string'&&typeof entry.title==='string'&&typeof entry.artist==='string'&&
+        typeof entry.playedAt==='string'&&!Number.isNaN(Date.parse(entry.playedAt))
+      ))throw new Error('Saved recently played history has an invalid format.');
+      recentlyPlayed=entries.slice(0,20);
+      recentlyPlayed.forEach(entry=>{
+        if(!tracks.some(track=>track.yt===entry.yt)){
+          tracks.push({title:entry.title,artist:entry.artist,channelId:entry.channelId||'',genre:entry.genre||'Uganda',yt:entry.yt,thumb:entry.thumb||'',plays:Number(entry.plays)||0});
+        }
+      });
+    }
+  }catch(error){
+    recentlyPlayed=[];
+    showToast('❌ Could not load recently played: '+error.message);
+    console.error('Could not load recently played:',error);
+  }
+  renderRecentlyPlayed();
+}
+function recordRecentlyPlayed(track){
+  const entry={
+    title:track.title,
+    artist:track.artist,
+    channelId:track.channelId||'',
+    genre:track.genre||'Uganda',
+    yt:track.yt,
+    thumb:track.thumb||'',
+    plays:Number.isFinite(track.plays)?track.plays:0,
+    playedAt:new Date().toISOString()
+  };
+  recentlyPlayed=[entry,...recentlyPlayed.filter(item=>item.yt!==track.yt)].slice(0,20);
+  try{
+    localStorage.setItem(recentlyPlayedStorageKey(),JSON.stringify(recentlyPlayed));
+  }catch(error){
+    showToast('❌ Could not save recently played: '+error.message);
+    console.error('Could not save recently played:',error);
+  }
+  renderRecentlyPlayed();
+}
+renderRecentlyPlayed();
 render(tracks);
 updatePlayerLikeButton();
 
@@ -1096,6 +1201,7 @@ function setAppView(view){
     renderSearchCategories();
   }
   if(view==='premium')renderPremiumArtwork();
+  if(view==='library')renderRecentlyPlayed();
 }
 function syncSearchFilters(){
   const selectedType=document.getElementById('searchType').value;
@@ -1852,6 +1958,7 @@ async function showSignedInApp(user){
   document.getElementById('authScreen').style.display='none';
   document.getElementById('appShell').hidden=false;
   if(changedUser){
+    loadRecentlyPlayed();
     await loadPlaylists();
     loadTrendingUganda();
   }
@@ -1861,6 +1968,7 @@ function showSignedOutScreen(){
   playlists=[];
   activePlaylistId=null;
   activePlaylistInLibrary=false;
+  recentlyPlayed=[];
   document.getElementById('libraryPlaylistDetail').hidden=true;
   if(player)player.stopVideo();
   tracks=defaultTracks.slice();
@@ -1870,6 +1978,7 @@ function showSignedOutScreen(){
   document.getElementById('appShell').hidden=true;
   document.getElementById('authScreen').style.display='flex';
   setAuthMessage('');
+  renderRecentlyPlayed();
   render(tracks);
 }
 document.getElementById('authForm').addEventListener('submit',async event=>{
@@ -2209,7 +2318,10 @@ function onState(e){
     isPlaying=true;
     const videoId=e.target.getVideoData()?.video_id;
     const playingTrack=tracks.find(track=>track.yt===videoId);
-    if(playingTrack)recordArtistListen(playingTrack);
+    if(playingTrack){
+      recordArtistListen(playingTrack);
+      recordRecentlyPlayed(playingTrack);
+    }
   }
   if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.CUED)isPlaying=false;
   updatePlayButtons(isPlaying);
