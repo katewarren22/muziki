@@ -74,6 +74,45 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .category-dancehall{background:linear-gradient(135deg,#24162d,#694090)}
 .category-oldies{background:linear-gradient(135deg,#21142b,#56336b)}
 .category-new{background:linear-gradient(135deg,#3b1746,#a632d4)}
+.app-shell.view-premium .sidebar{display:none}
+.app-shell.view-premium .main>:not(#premiumSection){display:none!important}
+.app-shell.view-premium .main{display:flex;justify-content:center;padding:20px 16px 140px;background:#16181b}
+.premium-section{width:min(100%,460px);color:#fff}
+.premium-header{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;font-size:17px;font-weight:bold}
+.premium-brand{display:flex;align-items:center;gap:9px}
+.premium-brand-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(255,255,255,.5);border-radius:50%;font-size:14px}
+.premium-close{width:32px;height:32px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:#27292d;color:#fff;font-size:18px;cursor:pointer}
+.premium-offer-card{position:relative;display:flex;align-items:flex-end;min-height:205px;padding:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:linear-gradient(110deg,#142c3c 0%,#1d4b62 55%,#28728a 100%);box-shadow:0 18px 36px rgba(0,0,0,.24);isolation:isolate}
+.premium-offer-card:after{position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(90deg,rgba(8,20,28,.82) 0%,rgba(8,20,28,.58) 55%,rgba(8,20,28,.08) 100%)}
+.premium-offer-copy{position:relative;z-index:2;width:67%}
+.premium-offer-eyebrow{margin-bottom:13px;color:#d4e5ed;font-size:10px;font-weight:bold;letter-spacing:.7px;text-transform:uppercase}
+.premium-offer-copy h1{max-width:230px;font-size:22px;line-height:1.15}
+.premium-offer-copy p{margin-top:8px;color:#e3edf2;font-size:12px}
+.premium-artwork{position:absolute;inset:0 0 0 auto;z-index:1;width:55%;pointer-events:none}
+.premium-artwork img{position:absolute;width:62px;height:62px;object-fit:cover;border:2px solid rgba(255,255,255,.35);border-radius:15px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.premium-artwork img:nth-child(1){top:25px;right:26px;transform:rotate(8deg)}
+.premium-artwork img:nth-child(2){top:72px;right:100px;transform:rotate(-8deg)}
+.premium-artwork img:nth-child(3){top:25px;right:110px;width:50px;height:50px;transform:rotate(-11deg)}
+.premium-artwork img:nth-child(4){right:24px;bottom:20px;width:54px;height:54px;transform:rotate(-7deg)}
+.premium-artwork img:nth-child(5){right:82px;bottom:15px;width:46px;height:46px;transform:rotate(9deg)}
+.premium-artwork img:nth-child(n+6){display:none}
+.premium-cta{display:block;width:min(100%,210px);min-height:42px;margin:20px auto 0;padding:10px 18px;border:0;border-radius:24px;background:linear-gradient(90deg,#158ae8,#14b7ee);color:#fff;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 8px 20px rgba(0,153,232,.23)}
+.premium-cta:hover{filter:brightness(1.08)}
+.premium-cta[aria-pressed="true"]{background:#26764e}
+.premium-terms{max-width:380px;margin:13px auto 0;color:#a6a8ad;text-align:center;font-size:10px;line-height:1.55}
+.premium-demo-status{margin:12px 0 0;color:#9be0b9;text-align:center;font-size:12px}
+.premium-benefits{margin-top:28px;padding:18px 15px 14px;border:1px solid rgba(255,255,255,.06);border-radius:20px;background:linear-gradient(145deg,#22252a,#1b1d21)}
+.premium-benefits h2{margin-bottom:14px;font-size:16px}
+.premium-benefit{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:8px;padding:8px 10px;border-radius:16px;background:#17191d}
+.premium-benefit-check{display:grid;place-items:center;width:19px;height:19px;flex:none;border:2px solid #45c88a;border-radius:50%;color:#45c88a;font-size:12px;font-weight:bold}
+.premium-benefit-copy{min-width:0;flex:1}
+.premium-benefit-copy strong,.premium-benefit-copy small{display:block}
+.premium-benefit-copy strong{font-size:11px;font-weight:normal}
+.premium-benefit-copy small{margin-top:3px;color:#a6a8ad;font-size:9px;line-height:1.35}
+.premium-benefit-tag{flex:none;color:#b8a4c5;font-size:9px}
+body.light .app-shell.view-premium .main{background:#16181b;color:#fff}
+body.light .premium-section{color:#fff}
+body.light .premium-benefits{background:linear-gradient(145deg,#22252a,#1b1d21)}
 .app-shell.view-results .main{display:flex;flex-direction:column;align-items:center;padding:24px 24px 130px}
 .app-shell.view-results .top,.app-shell.view-results #pageTitle,.app-shell.view-results #searchStatus,.app-shell.view-results #songs{width:min(100%,760px)}
 .app-shell.view-results .top{display:flex;align-items:center;margin-bottom:12px}
@@ -320,6 +359,16 @@ body.light .comment-box p{color:#333}
   .app-shell.view-search .search-discovery h2{margin-bottom:10px;font-size:15px}
   .app-shell.view-search .search-category-grid{gap:8px}
   .app-shell.view-search .search-category-card{min-height:92px;padding:10px;font-size:12px}
+  .app-shell.view-premium .main{justify-content:flex-start;padding:18px 14px 150px}
+  .premium-header{margin-bottom:17px}
+  .premium-offer-card{min-height:195px;padding:15px;border-radius:18px}
+  .premium-offer-copy h1{font-size:20px}
+  .premium-artwork img{width:54px;height:54px;border-radius:13px}
+  .premium-artwork img:nth-child(2){right:82px}
+  .premium-artwork img:nth-child(3){right:94px;width:44px;height:44px}
+  .premium-artwork img:nth-child(4){width:48px;height:48px}
+  .premium-artwork img:nth-child(5){right:72px;width:40px;height:40px}
+  .premium-benefits{margin-top:24px;padding:16px 12px 12px}
 }
 @media(max-width:520px){
   .main{padding:14px;padding-bottom:164px}
@@ -462,6 +511,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
   <p onclick="loadTrendingUganda('music')">🎵 Trending Music UG</p>
   <p onclick="loadTrendingUganda('gospel')">🙏 Trending Gospel UG</p>
   <p onclick="loadTrendingUganda('amapiano')">🎹 Trending Amapiano UG</p>
+  <p onclick="setAppView('premium')">💎 Premium</p>
   <p onclick="showAll()">🏠 My Songs</p>
   <p onclick="showLiked()">❤️ Liked (<span id="likeCount">0</span>)</p>
   <hr style="border:1px solid #333;margin:15px 0">
@@ -478,6 +528,46 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 </div>
 
 <div class="main">
+  <section id="premiumSection" class="premium-section" aria-labelledby="premiumTitle" hidden>
+    <header class="premium-header">
+      <div class="premium-brand"><span class="premium-brand-mark" aria-hidden="true">◆</span><span id="premiumTitle">Premium</span></div>
+      <button class="premium-close" type="button" aria-label="Close Premium" onclick="setAppView('listen')">×</button>
+    </header>
+    <div class="premium-offer-card">
+      <div class="premium-offer-copy">
+        <p class="premium-offer-eyebrow">Offer ends 31 Jan 2027</p>
+        <h1>1 Month of Premium for USh 0</h1>
+        <p>Then USh 10,000/month</p>
+      </div>
+      <div id="premiumArtwork" class="premium-artwork" aria-hidden="true"></div>
+    </div>
+    <button id="premiumDemoButton" class="premium-cta" type="button" aria-pressed="false" onclick="startPremiumDemo()">Get 1 Month Free</button>
+    <p class="premium-terms">Individual plan. 1 month free, then USh 10,000/month. Demo only—no subscription is created and no payment is collected.</p>
+    <p id="premiumDemoStatus" class="premium-demo-status" role="status" aria-live="polite" hidden></p>
+    <section class="premium-benefits" aria-labelledby="premiumBenefitsTitle">
+      <h2 id="premiumBenefitsTitle">Why Join Premium?</h2>
+      <div class="premium-benefit">
+        <span class="premium-benefit-check" aria-hidden="true">✓</span>
+        <div class="premium-benefit-copy"><strong>Download music to listen offline</strong><small>Only for tracks licensed for offline listening</small></div>
+        <span class="premium-benefit-tag">Coming soon</span>
+      </div>
+      <div class="premium-benefit">
+        <span class="premium-benefit-check" aria-hidden="true">✓</span>
+        <div class="premium-benefit-copy"><strong>Music without ad interruptions</strong></div>
+        <span class="premium-benefit-tag">Preview</span>
+      </div>
+      <div class="premium-benefit">
+        <span class="premium-benefit-check" aria-hidden="true">✓</span>
+        <div class="premium-benefit-copy"><strong>Discover exclusive music</strong><small>Available when licensed premium releases are added</small></div>
+        <span class="premium-benefit-tag">Coming soon</span>
+      </div>
+      <div class="premium-benefit">
+        <span class="premium-benefit-check" aria-hidden="true">✓</span>
+        <div class="premium-benefit-copy"><strong>Premium playlists</strong><small>Curated collections for members</small></div>
+        <span class="premium-benefit-tag">Coming soon</span>
+      </div>
+    </section>
+  </section>
   <div class="top">
       <div class="search-view-header"><h1>Search</h1><button class="search-account-orbit" type="button" aria-label="Back to music" onclick="setAppView('listen')"></button></div>
       <div class="search-entry">
@@ -559,6 +649,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
   <button type="button" data-app-view="listen" aria-current="page" onclick="showAll()"><span class="nav-icon" aria-hidden="true">▶</span><span>Listen Now</span></button>
   <button type="button" data-app-view="search" onclick="setAppView('search')"><span class="nav-icon" aria-hidden="true">⌕</span><span>Search</span></button>
   <button type="button" data-app-view="library" onclick="setAppView('library')"><span class="nav-icon" aria-hidden="true">▤</span><span>Library</span></button>
+  <button type="button" data-app-view="premium" onclick="setAppView('premium')"><span class="nav-icon" aria-hidden="true">◆</span><span>Premium</span></button>
 </nav>
 
 <div class="player" id="musicPlayer">
@@ -778,11 +869,32 @@ function renderSearchCategories(){
     container.appendChild(button);
   });
 }
+function renderPremiumArtwork(){
+  const container=document.getElementById('premiumArtwork');
+  container.replaceChildren();
+  tracks.slice(0,5).forEach((track,index)=>{
+    const image=document.createElement('img');
+    image.src=thumb(track);
+    image.alt='';
+    image.loading='lazy';
+    image.className='premium-art-'+(index+1);
+    container.appendChild(image);
+  });
+}
+function startPremiumDemo(){
+  const button=document.getElementById('premiumDemoButton');
+  button.setAttribute('aria-pressed','true');
+  button.innerText='Premium Demo Active';
+  const status=document.getElementById('premiumDemoStatus');
+  status.innerText='Premium preview enabled for this session. No subscription was created and no payment was collected.';
+  status.hidden=false;
+}
 function setAppView(view){
-  if(!['listen','search','results','library'].includes(view))return;
+  if(!['listen','search','results','library','premium'].includes(view))return;
   const shell=document.getElementById('appShell');
-  shell.classList.remove('view-listen','view-search','view-results','view-library');
+  shell.classList.remove('view-listen','view-search','view-results','view-library','view-premium');
   shell.classList.add('view-'+view);
+  document.getElementById('premiumSection').hidden=view!=='premium';
   document.querySelectorAll('.mobile-bottom-nav [data-app-view]').forEach(button=>{
     const activeView=view==='results'?'search':view;
     if(button.dataset.appView===activeView)button.setAttribute('aria-current','page');
@@ -795,6 +907,7 @@ function setAppView(view){
     syncSearchFilters();
     renderSearchCategories();
   }
+  if(view==='premium')renderPremiumArtwork();
 }
 function syncSearchFilters(){
   const selectedType=document.getElementById('searchType').value;
