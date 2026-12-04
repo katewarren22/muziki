@@ -226,6 +226,33 @@ body.light .app-shell.view-results #songs .card h3{color:#fff}
 .player-queue-copy span{margin-top:4px;color:#b3b3b3;font-size:12px}
 .player-queue-empty{padding:18px 4px;color:#b3b3b3;text-align:center}
 .mobile-bottom-nav{display:none}
+.home-search-heading,.home-discovery{display:none}
+.home-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.home-category-card{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:108px;padding:15px;border:0;border-radius:15px;color:#fff;text-align:left;cursor:pointer}
+.home-category-title{display:flex;align-items:center;gap:6px}
+.home-category-card strong{font-size:16px;white-space:nowrap}
+.home-category-flag{position:relative;display:inline-block;width:19px;height:13px;flex:none;overflow:hidden;border:1px solid rgba(255,255,255,.25);border-radius:2px;background:repeating-linear-gradient(to bottom,#111 0 2px,#f6d326 2px 4px,#d92227 4px 6px)}
+.home-category-card span{font-size:12px}
+.home-category-trending{background:#8c271f}
+.home-category-amapiano{background:#574083}
+.home-category-gospel{background:#21604d}
+.home-category-new{background:#8b4d19}
+.home-discovery h2{margin-bottom:11px;font-size:19px}
+.home-trending-section{margin-top:19px}
+.home-trending-row{display:flex;align-items:center;gap:11px;min-height:98px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09)}
+.home-trending-row>img{width:80px;height:80px;flex:none;object-fit:cover;border-radius:15px;background:#1a2030}
+.home-trending-copy{min-width:0;flex:1}
+.home-trending-copy strong,.home-trending-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-trending-copy strong{font-size:15px}
+.home-trending-copy span{margin-top:6px;color:#b3b3b3;font-size:13px}
+.home-trending-play{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:0;border-radius:50%;background:#fff;color:#111;font-size:14px;cursor:pointer}
+.artist-promotion-card{margin-top:26px;padding:15px;border-radius:15px;background:#19273d}
+.artist-promotion-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.artist-promotion-heading h2{font-size:16px}
+.artist-promotion-new{padding:4px 9px;border-radius:14px;background:#153b32;color:#26d58c;font-size:11px}
+.artist-promotion-card p{margin:12px 0;color:#f1f3f6;font-size:14px;line-height:1.4}
+.artist-promotion-cta{width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:28px;background:#08a8e0;color:#fff;font-size:14px;font-weight:bold;cursor:pointer}
+.artist-promotion-cta:hover{background:#16b8ed}
 .notif{position:fixed;top:auto;right:auto;bottom:110px;left:50%;transform:translateX(-50%);background:#16233A;border:1px solid #33445a;color:#fff;padding:12px 16px;border-radius:12px;font-weight:bold;z-index:200;display:none;max-width:min(320px,calc(100vw - 30px))}
 .badge{background:#00C2FF;color:#000;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:bold}
 body.mp3-only #ytPlayer{display:none !important}
@@ -336,13 +363,35 @@ body.light .comment-box input, body.light .lyrics-search-box input{background:#f
 body.light .comment-box p{color:#333}
 @media(max-width:700px){
   .sidebar{display:none}
-  .mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:12;display:flex;align-items:center;justify-content:space-around;min-height:58px;padding:6px 12px max(6px,env(safe-area-inset-bottom));background:rgba(10,12,16,.96);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px)}
+  .mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:12;display:flex;align-items:center;justify-content:space-around;min-height:62px;padding:6px 12px max(6px,env(safe-area-inset-bottom));background:rgba(10,12,16,.96);border-top:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px)}
   .mobile-bottom-nav button{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;background:transparent;color:#a8a8ad;border:0;font-size:10px;cursor:pointer}
   .mobile-bottom-nav button[aria-current="page"]{color:#fff}
   .mobile-bottom-nav button[aria-current="page"] .nav-icon{color:#ff5b56}
   .nav-icon{font-size:19px;line-height:1}
-  .player:not(.expanded){bottom:58px}
+  .mobile-bottom-nav button>span:not(.nav-icon){display:none}
+  .mobile-bottom-nav .nav-player-toggle{position:relative;z-index:1;flex:none;width:44px;height:44px;min-height:44px;margin:0 6px;transform:translateY(-7px);border:1px solid #45474d;border-radius:50%;background:#07080a;color:#fff;font-size:20px}
+  .mobile-bottom-nav .nav-player-toggle .nav-icon{font-size:22px}
+  .player:not(.expanded){bottom:62px}
+  .app-shell.view-listen:not([hidden]) #musicPlayer:not(.expanded){display:none}
   .main{padding-bottom:164px}
+  .app-shell.view-listen .main>:not(.top):not(#homeDiscovery){display:none!important}
+  .app-shell.view-listen .main{padding:12px 16px 150px;background:#000;color:#fff}
+  .app-shell.view-listen .top{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 19px;padding:16px;border-radius:15px;background:#19273d}
+  .app-shell.view-listen .home-search-heading{display:block}
+  .app-shell.view-listen .home-search-heading h1{font-size:20px;line-height:1.25}
+  .app-shell.view-listen .search-view-header,.app-shell.view-listen .search-filter-bar,.app-shell.view-listen .top-actions,.app-shell.view-listen .search-type{display:none}
+  .app-shell.view-listen .search-entry{width:100%;min-width:0}
+  .app-shell.view-listen .search-field{min-width:0}
+  .app-shell.view-listen .search-field input{height:46px;padding:0 45px 0 15px;border:0;border-radius:12px;background:#071322;color:#fff;font-size:14px}
+  .app-shell.view-listen .search-field input::placeholder{color:#aab2bf}
+  .app-shell.view-listen .search-field .search-submit{top:3px;right:3px;width:40px;height:40px;color:#dce5f1}
+  .app-shell.view-listen .home-discovery{display:block}
+  .app-shell.view-listen .home-explore{margin-bottom:0}
+  .app-shell.view-listen .home-trending-section{margin-top:19px}
+  .app-shell.view-listen .artist-promotion-card{margin-top:26px}
+  .app-shell.view-listen #homeTrendingTrack:empty:after{content:"Loading trending songs...";display:block;padding:18px 0;color:#a8a8ad;font-size:13px}
+  .mobile-bottom-nav button[data-app-view="listen"][aria-current="page"]{color:#06b9ec}
+  .mobile-bottom-nav button[data-app-view="listen"][aria-current="page"] .nav-icon{color:#06b9ec}
   .app-shell.view-search .main{padding:20px 16px 16px;background:#08090b}
   .app-shell.view-search .top{display:grid;grid-template-columns:1fr;gap:19px;margin-bottom:23px}
   .app-shell.view-search .search-view-header{display:flex;align-items:center;justify-content:space-between}
@@ -372,6 +421,8 @@ body.light .comment-box p{color:#333}
 }
 @media(max-width:520px){
   .main{padding:14px;padding-bottom:164px}
+  .app-shell.view-listen .main{padding:12px 16px 150px}
+  .app-shell.view-listen .top{padding:16px}
   .player{padding:7px 10px}
   .player-top{gap:7px}
   .player-left{gap:7px}
@@ -569,6 +620,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     </section>
   </section>
   <div class="top">
+      <div class="home-search-heading"><h1>What do you want to hear?</h1></div>
       <div class="search-view-header"><h1>Search</h1><button class="search-account-orbit" type="button" aria-label="Back to music" onclick="setAppView('listen')"></button></div>
       <div class="search-entry">
         <select id="searchType" class="search-type" aria-label="Search category" onchange="syncSearchFilters();updateSearchSuggestions()">
@@ -579,7 +631,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
           <option value="genre">Genres</option>
         </select>
         <div class="search-field">
-          <input id="searchInput" type="search" role="combobox" aria-label="Search music" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchSuggestions" autocomplete="off" placeholder="Artists, Songs, Albums, Genres, and More" oninput="updateSearchSuggestions()" onfocus="if(!document.getElementById('appShell').classList.contains('view-search'))setAppView('search');updateSearchSuggestions()" onkeydown="handleSearchKeydown(event)">
+          <input id="searchInput" type="search" role="combobox" aria-label="Search music" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="searchSuggestions" autocomplete="off" placeholder="Search songs, artists and albums" oninput="updateSearchSuggestions()" onfocus="if(!document.getElementById('appShell').classList.contains('view-search'))setAppView('search');updateSearchSuggestions()" onkeydown="handleSearchKeydown(event)">
           <button class="search-submit" type="button" aria-label="Search" onclick="youtubeSearch()">⌕</button>
           <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Search suggestions" hidden></div>
         </div>
@@ -600,6 +652,24 @@ body.light .playlist-modal-box{background:#fff;color:#111}
         <button class="btn2" onclick="signOut()">🚪 Log out</button>
       </div>
     </div>
+    <section id="homeDiscovery" class="home-discovery" aria-label="Discover music">
+      <section class="home-explore">
+        <h2>Explore music</h2>
+        <div id="homeCategories" class="home-category-grid"></div>
+      </section>
+      <section class="home-trending-section" aria-labelledby="homeTrendingTitle">
+        <h2 id="homeTrendingTitle">Trending songs</h2>
+        <div id="homeTrendingTrack"></div>
+      </section>
+      <section class="artist-promotion-card" aria-labelledby="artistPromotionTitle">
+        <div class="artist-promotion-heading">
+          <h2 id="artistPromotionTitle">Artist promotion</h2>
+          <span class="artist-promotion-new">New</span>
+        </div>
+        <p>Promote your music to thousands of Ugandan listeners.</p>
+        <button class="artist-promotion-cta" type="button" onclick="showToast('Artist promotion is coming soon.')">Promote your music</button>
+      </section>
+    </section>
     <section class="search-discovery" id="searchDiscovery">
       <h2>Browse</h2>
       <div id="searchCategories" class="search-category-grid"></div>
@@ -646,10 +716,11 @@ body.light .playlist-modal-box{background:#fff;color:#111}
 </div>
 
 <nav class="mobile-bottom-nav" aria-label="Main navigation">
-  <button type="button" data-app-view="listen" aria-current="page" onclick="showAll()"><span class="nav-icon" aria-hidden="true">▶</span><span>Listen Now</span></button>
-  <button type="button" data-app-view="search" onclick="setAppView('search')"><span class="nav-icon" aria-hidden="true">⌕</span><span>Search</span></button>
-  <button type="button" data-app-view="library" onclick="setAppView('library')"><span class="nav-icon" aria-hidden="true">▤</span><span>Library</span></button>
-  <button type="button" data-app-view="premium" onclick="setAppView('premium')"><span class="nav-icon" aria-hidden="true">◆</span><span>Premium</span></button>
+  <button type="button" data-app-view="listen" aria-label="Home" aria-current="page" onclick="showAll()"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+  <button type="button" data-app-view="search" aria-label="Search" onclick="setAppView('search')"><span class="nav-icon" aria-hidden="true">⌕</span><span>Search</span></button>
+  <button id="navPlayerToggle" class="nav-player-toggle" type="button" aria-label="Expand music player" aria-expanded="false" onclick="togglePlayer()"><span class="nav-icon" aria-hidden="true">↓</span><span>Player</span></button>
+  <button type="button" data-app-view="library" aria-label="Library" onclick="setAppView('library')"><span class="nav-icon" aria-hidden="true">▤</span><span>Library</span></button>
+  <button type="button" data-app-view="premium" aria-label="Premium" onclick="setAppView('premium')"><span class="nav-icon" aria-hidden="true">◆</span><span>Premium</span></button>
 </nav>
 
 <div class="player" id="musicPlayer">
@@ -869,6 +940,74 @@ function renderSearchCategories(){
     container.appendChild(button);
   });
 }
+const homeCategories=[
+  {label:'Trending Uganda',subtitle:'Top local hits',key:'trending',query:'',type:'all',flag:true},
+  {label:'Amapiano',subtitle:'Latest mixes',key:'amapiano',query:'Amapiano',type:'genre'},
+  {label:'Gospel',subtitle:'Praise and worship',key:'gospel',query:'Gospel',type:'genre'},
+  {label:'New Releases',subtitle:'Fresh music',key:'new',query:'New releases',type:'all'}
+];
+function renderHomeCategories(){
+  const container=document.getElementById('homeCategories');
+  if(!container)return;
+  container.replaceChildren();
+  homeCategories.forEach(category=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='home-category-card home-category-'+category.key;
+    button.addEventListener('click',()=>{
+      if(category.key==='trending')loadTrendingUganda();
+      else searchCategory(category.query,category.type);
+    });
+    const heading=document.createElement('span');
+    heading.className='home-category-title';
+    const title=document.createElement('strong');
+    title.innerText=category.label;
+    heading.appendChild(title);
+    if(category.flag){
+      const flag=document.createElement('span');
+      flag.className='home-category-flag';
+      flag.setAttribute('role','img');
+      flag.setAttribute('aria-label','Uganda flag');
+      heading.appendChild(flag);
+    }
+    const subtitle=document.createElement('span');
+    subtitle.innerText=category.subtitle;
+    button.append(heading,subtitle);
+    container.appendChild(button);
+  });
+}
+function renderHomeTrendingTrack(list=tracks){
+  const container=document.getElementById('homeTrendingTrack');
+  if(!container)return;
+  const songs=Array.isArray(list)?list:[];
+  const track=songs.find(item=>item&&item.yt&&!/loading/i.test(item.title||''))||songs.find(item=>item&&item.yt);
+  container.replaceChildren();
+  if(!track)return;
+  const trackIndex=tracks.findIndex(item=>item.yt===track.yt);
+  const row=document.createElement('div');
+  row.className='home-trending-row';
+  const artwork=document.createElement('img');
+  artwork.src=thumb(track);
+  artwork.alt='';
+  artwork.loading='lazy';
+  const copy=document.createElement('div');
+  copy.className='home-trending-copy';
+  const title=document.createElement('strong');
+  title.innerText=track.title;
+  const artist=document.createElement('span');
+  artist.innerText=track.artist;
+  copy.append(title,artist);
+  const playButton=document.createElement('button');
+  playButton.type='button';
+  playButton.className='home-trending-play';
+  playButton.setAttribute('aria-label','Play '+track.title+' by '+track.artist);
+  playButton.innerText='▶';
+  playButton.addEventListener('click',()=>play(trackIndex));
+  row.append(artwork,copy,playButton);
+  container.appendChild(row);
+}
+renderHomeCategories();
+renderHomeTrendingTrack();
 function renderPremiumArtwork(){
   const container=document.getElementById('premiumArtwork');
   container.replaceChildren();
@@ -1136,6 +1275,7 @@ async function loadTrendingUganda(mode='music'){
     renderSearchCategories();
     document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' MP3 Songs • Mixed! • '+new Date().toLocaleTimeString();
     render(results);
+    renderHomeTrendingTrack(results);
     showToast('🇺🇬 Shuffled! '+results.length+' songs mixed!');
     document.getElementById('nowTitle').innerText='🇺🇬 #1 Trending: '+results[0].title;
     document.getElementById('nowArtist').innerText=results[0].artist+' • Trending in Uganda';
@@ -1781,6 +1921,10 @@ function togglePlayer(){
   document.getElementById('playerToggle').setAttribute('aria-label',expanded?'Minimize music player':'Expand music player');
   document.getElementById('playerExpandBtn').setAttribute('aria-label',expanded?'Minimize player':'Expand player');
   document.getElementById('playerExpandBtn').innerText=expanded?'⌄':'⌃';
+  const navToggle=document.getElementById('navPlayerToggle');
+  navToggle.setAttribute('aria-expanded',String(expanded));
+  navToggle.setAttribute('aria-label',expanded?'Minimize music player':'Expand music player');
+  navToggle.querySelector('.nav-icon').innerText=expanded?'↑':'↓';
 }
 function togglePlayerQueue(forceOpen){
   const panel=document.getElementById('playerQueuePanel');
