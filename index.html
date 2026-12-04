@@ -735,12 +735,6 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <p style="font-size:12px;color:#888;margin-top:6px">Shuffle ON = Every visit plays different songs. Try refreshing page!</p>
   </div>
 
-  <div class="comment-box" style="background:#16233A;padding:15px;border-radius:12px;margin-top:14px">
-    <h3>💬 Comments</h3>
-    <input id="commentInput" style="width:100%;padding:11px;border-radius:10px;border:none;background:#071322;color:#fff;margin:8px 0" placeholder="What do you think about trending #1?" onkeydown="if(event.key==='Enter') addComment()">
-    <button class="btn" onclick="addComment()">Post Comment</button>
-    <div id="commentList" style="margin-top:10px"><p><b>Ava:</b> Uganda trending is 🔥🔥</p></div>
-  </div>
 </div>
 
 <nav class="mobile-bottom-nav" aria-label="Main navigation">
@@ -794,6 +788,7 @@ body.light .playlist-modal-box{background:#fff;color:#111}
       <div class="player-queue">Up next: <b id="nextTrackText">—</b></div>
       <div class="player-controls" style="justify-content:flex-start;flex-wrap:wrap">
         <button onclick="openPlaylistPicker(i)" style="background:#00C2FF;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px;font-weight:bold">＋ Playlist</button>
+        <button onclick="openSongComments(i)" style="background:#8c55a2;color:#fff;width:auto;padding:0 12px;border-radius:20px;font-size:13px;font-weight:bold">💬 Comments</button>
         <button onclick="showLyricsForCurrent()" style="background:#FFD93D;color:#000;width:auto;padding:0 14px;border-radius:20px;font-size:13px;font-weight:bold">🎤 Lyrics</button>
         <button onclick="toggleTheme()" id="themeBtnPlayer" style="background:#fff;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:16px">🌙</button>
         <button onclick="toggleMp3Mode()" id="mp3Btn2" style="background:#00FF88;color:#000;width:auto;padding:0 12px;border-radius:20px;font-size:13px">MP3 ON</button>
@@ -826,6 +821,24 @@ body.light .playlist-modal-box{background:#fff;color:#111}
       <button class="btn" type="submit">Create and add song</button>
     </form>
   </div>
+</div>
+
+<div id="songCommentsModal" class="song-comments-modal" hidden role="dialog" aria-modal="true" aria-labelledby="songCommentsTitle" tabindex="-1" onclick="if(event.target===this) closeSongComments()">
+  <section class="song-comments-panel">
+    <header class="song-comments-header">
+      <h2 id="songCommentsTitle">Song comments <span id="songCommentsCount">0</span></h2>
+      <button class="song-comments-close" type="button" aria-label="Close song comments" onclick="closeSongComments()">×</button>
+    </header>
+    <p id="songCommentsTrack" class="song-comments-track"></p>
+    <div id="songCommentsList" class="song-comments-list" role="list" aria-live="polite"></div>
+    <form id="songCommentsForm" class="song-comments-form">
+      <label for="songCommentInput">Add a comment</label>
+      <textarea id="songCommentInput" maxlength="500" required placeholder="Share your thoughts about this song"></textarea>
+      <p class="song-comments-note">Comments are saved in this browser.</p>
+      <button class="song-comments-submit" type="submit">Post comment</button>
+      <p id="songCommentsStatus" class="song-comments-status" role="status" aria-live="polite" hidden></p>
+    </form>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
