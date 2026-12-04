@@ -939,6 +939,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_r0BxuLV9wYIDoWVDeI74jA_WsBLGysx";
 let supabaseClient = null, currentUser = null, playlists = [], activePlaylistId = null, activePlaylistInLibrary = false, pendingTrackIndex = null;
 const LIKED_PLAYLIST_NAME = 'Liked Songs';
 const AD_PLAY_INTERVAL=10, AD_SKIP_DELAY_MS=5000, AD_DURATION_MS=8000;
+const MAX_SONG_DURATION_SECONDS=8*60;
 let likeSavePending = false;
 let authMode = 'signin';
 let API_KEY = localStorage.getItem('muziki_yt_key') || 'AIzaSyBiUkf64lYgZXWdkjI8KJnyn_h_bdCaU5E';
@@ -952,7 +953,7 @@ let tracks=[
 ];
 const defaultTracks=tracks.slice();
 let liked=new Set(), i=0, player=null, playerReady=false, pendingPlayIndex=null, isPlaying=false, currentList=tracks, queuedNextTrack=null, activeSongCommentsYt=null, songCommentsReturnFocus=null;
-let adPlayCount=0, adBreakPending=false, adPlaySessionId=0, adCountedPlaySessionId=0, adLastCountedVideoId=null, activeAdBreak=null;
+let adPlayCount=0, adBreakPending=false, adPlaySessionId=0, adCountedPlaySessionId=0, adLastCountedVideoId=null, activeAdBreak=null, playRequestId=0;
 let recentlyPlayed=[];
 let searchSuggestionItems=[],activeSearchSuggestion=-1;
 let mp3Only = true;
@@ -1024,8 +1025,18 @@ function isNonstopMix(track){
   const title=typeof track==='string'?track:track?.title||'';
   return /\bnon[\s\u2010-\u2015-]*stop\b/i.test(title);
 }
+function parseYouTubeDuration(duration){
+  const match=typeof duration==='string'&&duration.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+  if(!match)return null;
+  const seconds=(Number(match[1])||0)*86400+(Number(match[2])||0)*3600+(Number(match[3])||0)*60+(Number(match[4])||0);
+  return Number.isSafeInteger(seconds)&&seconds>0?seconds:null;
+}
+function isWithinSongDuration(track){
+  return !Number.isFinite(track?.durationSeconds)||
+    (track.durationSeconds>0&&track.durationSeconds<=MAX_SONG_DURATION_SECONDS);
+}
 function render(list,containerId='songs'){
-  currentList=list.filter(track=>!isNonstopMix(track));
+  currentList=list.filter(track=>!isNonstopMix(track)&&isWithinSongDuration(track));
   const songsContainer=document.getElementById(containerId);
   songsContainer.innerHTML='';
   currentList.forEach((t,idx)=>{
@@ -1088,10 +1099,10 @@ function loadRecentlyPlayed(){
         entry&&typeof entry.yt==='string'&&typeof entry.title==='string'&&typeof entry.artist==='string'&&
         typeof entry.playedAt==='string'&&!Number.isNaN(Date.parse(entry.playedAt))
       ))throw new Error('Saved recently played history has an invalid format.');
-      recentlyPlayed=entries.filter(entry=>!isNonstopMix(entry)).slice(0,20);
+      recentlyPlayed=entries.filter(entry=>!isNonstopMix(entry)&&isWithinSongDuration(entry)).slice(0,20);
       recentlyPlayed.forEach(entry=>{
         if(!tracks.some(track=>track.yt===entry.yt)){
-          tracks.push({title:entry.title,artist:entry.artist,channelId:entry.channelId||'',genre:entry.genre||'Uganda',yt:entry.yt,thumb:entry.thumb||'',plays:Number(entry.plays)||0});
+          tracks.push({title:entry.title,artist:entry.artist,channelId:entry.channelId||'',genre:entry.genre||'Uganda',yt:entry.yt,thumb:entry.thumb||'',plays:Number(entry.plays)||0,durationSeconds:entry.durationSeconds});
         }
       });
     }
@@ -1112,6 +1123,7 @@ function recordRecentlyPlayed(track){
     yt:track.yt,
     thumb:track.thumb||'',
     plays:Number.isFinite(track.plays)?track.plays:0,
+    durationSeconds:track.durationSeconds,
     playedAt:new Date().toISOString()
   };
   recentlyPlayed=[entry,...recentlyPlayed.filter(item=>item.yt!==track.yt)].slice(0,20);
@@ -1689,17 +1701,25 @@ async function loadTrendingUganda(mode='music'){
     const items=(data.items||[]).filter(item=>!isNonstopMix(item.snippet?.title));
     if(!items.length) throw new Error('No individual songs were found. Nonstop mixes are excluded.');
     let ids=items.map(it=>it.id.videoId).join(',');
-    let statsRes=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id=${ids}&key=${API_KEY}`);
+    let statsRes=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,contentDetails&id=${ids}&key=${API_KEY}`);
     let statsData=await statsRes.json();
-    let viewsMap={}; (statsData.items||[]).forEach(v=>viewsMap[v.id]=parseInt(v.statistics.viewCount||0));
-    let results=items.map(item=>({
+    let detailsMap=new Map((statsData.items||[]).map(video=>[video.id,video]));
+    let eligibleItems=items.filter(item=>{
+      const duration=parseYouTubeDuration(detailsMap.get(item.id.videoId)?.contentDetails?.duration);
+      if(duration===null||duration>MAX_SONG_DURATION_SECONDS)return false;
+      item.durationSeconds=duration;
+      return true;
+    });
+    if(!eligibleItems.length)throw new Error('No songs under 8 minutes were found.');
+    let results=eligibleItems.map(item=>({
       title: item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist: item.snippet.channelTitle,
       channelId:item.snippet.channelId,
       genre:"Uganda MP3",
       yt: item.id.videoId,
       thumb: item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url,
-      plays: viewsMap[item.id.videoId]||0
+      plays:Number(detailsMap.get(item.id.videoId)?.statistics?.viewCount)||0,
+      durationSeconds:item.durationSeconds
     }));
     results.sort((a,b)=>b.plays-a.plays);
     // ===== V5 MIX: Every visit different! =====
@@ -1709,11 +1729,11 @@ async function loadTrendingUganda(mode='music'){
     // ===========================================
     results.forEach(r=>{
       const existing=tracks.find(t=>t.yt===r.yt);
-      if(existing){if(!existing.channelId)existing.channelId=r.channelId}
+      if(existing){if(!existing.channelId)existing.channelId=r.channelId;existing.durationSeconds=r.durationSeconds}
       else tracks.push(r);
     });
     renderSearchCategories();
-    document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' MP3 Songs • Mixed! • '+new Date().toLocaleTimeString();
+    document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' songs (8 minutes max) • Mixed! • '+new Date().toLocaleTimeString();
     render(results);
     renderHomeTrendingTrack(results);
     showToast('🇺🇬 Shuffled! '+results.length+' songs mixed!');
@@ -1727,12 +1747,12 @@ async function loadTop100Uganda(){
   document.getElementById('searchType').value='all';
   document.getElementById('searchInput').value='';
   document.getElementById('pageTitle').innerText='🇺🇬 Top 100 Uganda';
-  document.getElementById('searchStatus').innerText="⏳ Loading Uganda's top music videos...";
+  document.getElementById('searchStatus').innerText="⏳ Loading Uganda's top songs (8 minutes max)...";
   render([]);
   try{
     const searchItems=new Map();
     let pageToken='';
-    for(let page=0;page<4&&searchItems.size<100;page++){
+    for(let page=0;page<4;page++){
       const parameters={
         part:'snippet',
         type:'video',
@@ -1758,21 +1778,31 @@ async function loadTop100Uganda(){
     const ids=items.map(item=>item.id.videoId);
     for(let start=0;start<ids.length;start+=50){
       const statsData=await fetchYouTubeData('videos',{
-        part:'statistics',
+        part:'statistics,contentDetails',
         id:ids.slice(start,start+50).join(',')
       });
       (statsData.items||[]).forEach(item=>{
-        viewsById.set(item.id,Number(item.statistics?.viewCount)||0);
+        viewsById.set(item.id,item);
       });
     }
-    const results=items.map(item=>({
+    const eligibleItems=items.filter(item=>{
+      const duration=parseYouTubeDuration(
+        viewsById.get(item.id.videoId)?.contentDetails?.duration
+      );
+      if(duration===null||duration>MAX_SONG_DURATION_SECONDS)return false;
+      item.durationSeconds=duration;
+      return true;
+    });
+    if(!eligibleItems.length)throw new Error('No Uganda songs under 8 minutes were found.');
+    const results=eligibleItems.map(item=>({
       title:item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist:item.snippet.channelTitle,
       channelId:item.snippet.channelId,
       genre:'Uganda Top 100',
       yt:item.id.videoId,
       thumb:item.snippet.thumbnails.high?.url||item.snippet.thumbnails.medium?.url,
-      plays:viewsById.get(item.id.videoId)||0
+      plays:Number(viewsById.get(item.id.videoId)?.statistics?.viewCount)||0,
+      durationSeconds:item.durationSeconds
     })).sort((a,b)=>b.plays-a.plays).slice(0,100);
 
     results.forEach(result=>{
@@ -1784,7 +1814,7 @@ async function loadTop100Uganda(){
     render(results);
     renderHomeTrendingTrack(results);
     document.getElementById('searchStatus').innerText=
-      '✅ '+results.length+' tracks • ranked by total YouTube views';
+      '✅ '+results.length+' songs under 8 minutes • ranked by total YouTube views';
   }catch(error){
     document.getElementById('searchStatus').innerText='❌ '+error.message;
     showToast('Top 100 Uganda error: '+error.message);
@@ -1823,22 +1853,35 @@ async function youtubeSearch(preset,searchType){
       render([]);
       return;
     }
-    const results=items.map(item=>({
+    const videoDetails=await fetchVideoDetails(items.map(item=>item.id.videoId));
+    const eligibleItems=items.filter(item=>{
+      const duration=parseYouTubeDuration(videoDetails.get(item.id.videoId)?.contentDetails?.duration);
+      if(duration===null||duration>MAX_SONG_DURATION_SECONDS)return false;
+      item.durationSeconds=duration;
+      return true;
+    });
+    if(!eligibleItems.length){
+      document.getElementById('searchStatus').innerText='No individual songs under 8 minutes found for "'+q+'".';
+      render([]);
+      return;
+    }
+    const results=eligibleItems.map(item=>({
       title:item.snippet.title.replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),
       artist:item.snippet.channelTitle,
       channelId:item.snippet.channelId,
       genre:selectedType==='genre'?q:'Music',
       yt:item.id.videoId,
       thumb:item.snippet.thumbnails.high?.url||item.snippet.thumbnails.medium?.url||'',
-      plays:0
+      plays:0,
+      durationSeconds:item.durationSeconds
     }));
     results.forEach(r=>{
       const existing=tracks.find(t=>t.yt===r.yt);
-      if(existing){if(!existing.channelId)existing.channelId=r.channelId}
+      if(existing){if(!existing.channelId)existing.channelId=r.channelId;existing.durationSeconds=r.durationSeconds}
       else tracks.push(r);
     });
     shuffleArray(results);
-    document.getElementById('searchStatus').innerText='✅ Found '+results.length+' music results for "'+q+'".';
+    document.getElementById('searchStatus').innerText='✅ Found '+results.length+' songs under 8 minutes for "'+q+'".';
     render(results);
     showToast('✅ Found '+results.length+' results!');
   }catch(e){
@@ -1861,6 +1904,24 @@ async function fetchYouTubeData(resource,parameters){
   const data=await response.json();
   if(!response.ok||data.error)throw new Error(data.error?.message||'YouTube request failed (HTTP '+response.status+').');
   return data;
+}
+async function fetchVideoDetails(videoIds,part='contentDetails'){
+  const details=new Map();
+  for(let start=0;start<videoIds.length;start+=50){
+    const data=await fetchYouTubeData('videos',{part,id:videoIds.slice(start,start+50).join(',')});
+    (data.items||[]).forEach(item=>details.set(item.id,item));
+  }
+  return details;
+}
+async function ensureSongDuration(track){
+  if(Number.isFinite(track.durationSeconds)&&track.durationSeconds>0){
+    return track.durationSeconds;
+  }
+  const details=await fetchVideoDetails([track.yt]);
+  const duration=parseYouTubeDuration(details.get(track.yt)?.contentDetails?.duration);
+  if(duration===null)throw new Error('Could not verify this song’s duration, so it was not played.');
+  track.durationSeconds=duration;
+  return duration;
 }
 async function loadArtistMonthlyListeners(channelId){
   if(!currentUser||!supabaseClient)throw new Error('Sign in to view Muziki listener counts.');
@@ -2131,7 +2192,8 @@ function toggleArtistFollow(){
           genre:track.genre||'Uganda',
           yt:track.yt,
           thumb:track.thumb||'',
-          plays:Number.isFinite(track.plays)?track.plays:0
+          plays:Number.isFinite(track.plays)?track.plays:0,
+          durationSeconds:track.durationSeconds
         }
       }));
     }
@@ -2410,7 +2472,7 @@ async function loadPlaylists(){
           if(!existing.channelId&&savedTrack.channelId)existing.channelId=savedTrack.channelId;
           return existing;
         }
-        const restored={title:savedTrack.title||'Unknown song',artist:savedTrack.artist||'Unknown artist',channelId:savedTrack.channelId||'',genre:savedTrack.genre||'Playlist',yt:savedTrack.yt,thumb:savedTrack.thumb||'',plays:Number(savedTrack.plays)||0};
+        const restored={title:savedTrack.title||'Unknown song',artist:savedTrack.artist||'Unknown artist',channelId:savedTrack.channelId||'',genre:savedTrack.genre||'Playlist',yt:savedTrack.yt,thumb:savedTrack.thumb||'',plays:Number(savedTrack.plays)||0,durationSeconds:savedTrack.durationSeconds};
         tracks.push(restored);
         return restored;
       }).filter(track=>track.yt)
@@ -2449,7 +2511,7 @@ async function createPlaylist(name,track){
   const cleanName=name.trim();
   if(!cleanName){showToast('❌ Enter a playlist name');return false}
   if(!currentUser || !supabaseClient){showToast('❌ Please log in to create a playlist');return false}
-  const savedTrack=track?{title:track.title,artist:track.artist,channelId:track.channelId||'',genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}:null;
+  const savedTrack=track?{title:track.title,artist:track.artist,channelId:track.channelId||'',genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0,durationSeconds:track.durationSeconds}:null;
   try{
     const {data,error}=await supabaseClient.from('playlists').insert({
       user_id:currentUser.id,
@@ -2505,7 +2567,7 @@ async function addTrackToPlaylist(playlistId){
   showToast('Adding '+(track?track.title:'song')+'...');
   if(!playlist||!track){showToast('❌ No song selected. Try again.');return}
   if(playlist.tracks.some(item=>item.yt===track.yt)){showToast('This song is already in that playlist.');closePlaylistPicker();return}
-  const savedTracks=[...playlist.tracks.map(item=>({title:item.title,artist:item.artist,channelId:item.channelId||'',genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0})),{title:track.title,artist:track.artist,channelId:track.channelId||'',genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0}];
+  const savedTracks=[...playlist.tracks.map(item=>({title:item.title,artist:item.artist,channelId:item.channelId||'',genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0,durationSeconds:item.durationSeconds})),{title:track.title,artist:track.artist,channelId:track.channelId||'',genre:track.genre,yt:track.yt,thumb:track.thumb,plays:track.plays||0,durationSeconds:track.durationSeconds}];
   try{
     const {error}=await supabaseClient.from('playlists').update({tracks:savedTracks}).eq('id',playlist.id).eq('user_id',currentUser.id);
     if(error){showToast('❌ Could not update: '+error.message);console.log('PLAYLIST UPDATE ERROR:',error);return}
@@ -2720,9 +2782,16 @@ function onState(e){
       updatePlayButtons(false);
       return;
     }
-    isPlaying=true;
     const videoId=e.target.getVideoData()?.video_id;
-    const playingTrack=tracks.find(track=>track.yt===videoId);
+    const trackIndex=tracks.findIndex(track=>track.yt===videoId);
+    const playingTrack=tracks[trackIndex];
+    if(!playingTrack){
+      player.pauseVideo();
+      isPlaying=false;
+      showToast('Only verified songs under 8 minutes can be played.');
+      updatePlayButtons(false);
+      return;
+    }
     if(playingTrack&&isNonstopMix(playingTrack)){
       player.pauseVideo();
       isPlaying=false;
@@ -2730,11 +2799,26 @@ function onState(e){
       updatePlayButtons(false);
       return;
     }
-    if(playingTrack){
-      recordArtistListen(playingTrack);
-      recordRecentlyPlayed(playingTrack);
-      recordAdSongPlay(videoId);
+    const actualDuration=e.target.getDuration?.();
+    if((Number.isFinite(actualDuration)&&actualDuration>MAX_SONG_DURATION_SECONDS)||
+      (Number.isFinite(playingTrack.durationSeconds)&&playingTrack.durationSeconds>MAX_SONG_DURATION_SECONDS)){
+      player.pauseVideo();
+      isPlaying=false;
+      showToast('Songs longer than 8 minutes cannot be played.');
+      updatePlayButtons(false);
+      return;
     }
+    if(!Number.isFinite(playingTrack.durationSeconds)||playingTrack.durationSeconds<=0){
+      player.pauseVideo();
+      isPlaying=false;
+      updatePlayButtons(false);
+      play(trackIndex);
+      return;
+    }
+    isPlaying=true;
+    recordArtistListen(playingTrack);
+    recordRecentlyPlayed(playingTrack);
+    recordAdSongPlay(videoId);
   }
   if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.CUED)isPlaying=false;
   updatePlayButtons(isPlaying);
@@ -2751,20 +2835,43 @@ function onPlayerError(event){
     showToast('❌ YouTube could not play this video (error '+event.data+').');
   }
 }
-function play(idx){
+async function play(idx){
   if(activeAdBreak)return;
   if(!Number.isInteger(idx)||idx<0||idx>=tracks.length){showToast('❌ Song is unavailable.');return}
-  if(isNonstopMix(tracks[idx])){
+  const requestId=++playRequestId;
+  const track=tracks[idx];
+  if(isNonstopMix(track)){
     showToast('Nonstop mixes are not playable. Choose an individual song.');
     return;
   }
+  if(window.location.protocol==='file:'){
+    showToast('Open this app from http://localhost to play songs.');
+    return;
+  }
+  if(playerReady&&player&&isPlaying){
+    player.pauseVideo();
+    isPlaying=false;
+    updatePlayButtons(false);
+  }
+  try{
+    const duration=await ensureSongDuration(track);
+    if(requestId!==playRequestId)return;
+    if(duration>MAX_SONG_DURATION_SECONDS){
+      showToast('Songs longer than 8 minutes cannot be played.');
+      return;
+    }
+  }catch(error){
+    if(requestId===playRequestId)showToast(error.message||'Could not verify this song’s duration.');
+    return;
+  }
+  if(requestId!==playRequestId)return;
   if(adBreakPending&&playerReady&&player){
-    startAdBreak(tracks[idx].yt,()=>play(idx));
+    startAdBreak(track.yt,()=>play(idx));
     return;
   }
   adPlaySessionId++;
   i=idx;
-  let t=tracks[i];
+  let t=track;
   updateUpcomingTrack();
   document.getElementById('nowTitle').innerText=t.title;
   document.getElementById('nowArtist').innerText=t.artist+' • MP3 Only';
@@ -2777,7 +2884,6 @@ function play(idx){
   document.getElementById('currentTime').innerText='0:00';
   document.getElementById('durationTime').innerText='--:--';
   document.getElementById('seekBar').value=0;
-  if(window.location.protocol==='file:'){showToast('Open this app from http://localhost to play songs.');return}
   if(!playerReady){pendingPlayIndex=idx;showToast('Player is loading. This song will start when ready.');return}
   player.loadVideoById(t.yt);
   isPlaying=true;
@@ -2788,7 +2894,21 @@ function togglePlay(){
   if(window.location.protocol==='file:'){showToast('Open this app from http://localhost to play songs.');return}
   if(!playerReady){pendingPlayIndex=i;showToast('Player is loading. This song will start when ready.');return}
   if(isPlaying)player.pauseVideo();
-  else player.playVideo();
+  else{
+    const track=tracks[i];
+    const currentVideoId=player.getVideoData?.()?.video_id;
+    const actualDuration=player.getDuration?.();
+    if(Number.isFinite(actualDuration)&&actualDuration>MAX_SONG_DURATION_SECONDS){
+      showToast('Songs longer than 8 minutes cannot be played.');
+      return;
+    }
+    if(track&&track.yt===currentVideoId&&Number.isFinite(track.durationSeconds)&&
+      track.durationSeconds>0&&track.durationSeconds<=MAX_SONG_DURATION_SECONDS){
+      player.playVideo();
+      return;
+    }
+    play(i);
+  }
 }
 function playCurrentListTrack(index){
   if(!currentList.length){showToast('❌ No songs in this list.');return}
@@ -2833,7 +2953,7 @@ async function likeCurrent(){
   likeSavePending=true;
   try{
     const savedTracks=[...liked].map(index=>tracks[index]).filter(Boolean).map(item=>({
-      title:item.title,artist:item.artist,channelId:item.channelId||'',genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0
+      title:item.title,artist:item.artist,channelId:item.channelId||'',genre:item.genre,yt:item.yt,thumb:item.thumb,plays:item.plays||0,durationSeconds:item.durationSeconds
     }));
     const {error}=await supabaseClient.from('playlists').update({tracks:savedTracks}).eq('id',likedPlaylist.id).eq('user_id',currentUser.id);
     if(error)throw error;
