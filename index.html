@@ -153,39 +153,45 @@ body.mp3-only .player-left img{border-radius:50%;animation:spin 6s linear infini
 .lyrics-box pre{white-space:pre-wrap;font-family:Arial;line-height:1.7;font-size:15px;margin-top:12px;color:#eee}
 .artist-profile-modal{position:fixed;inset:0;z-index:350;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.88)}
 .artist-profile-modal[hidden]{display:none}
-.artist-profile-panel{width:100%;max-width:900px;max-height:92vh;overflow:auto;background:#0A0D14;border:1px solid #33445a;border-radius:18px;color:#fff}
-.artist-profile-hero{position:relative;display:flex;align-items:flex-end;min-height:300px;padding:26px;overflow:hidden;background:linear-gradient(180deg,rgba(8,9,13,.08),rgba(8,9,13,.25) 35%,#0A0D14 100%)}
-.artist-profile-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:.68}
-.artist-profile-hero:after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,rgba(8,9,13,.18),rgba(8,9,13,.08) 55%,rgba(8,9,13,.45)),linear-gradient(0deg,#0A0D14 0%,rgba(10,13,20,.16) 75%)}
-.artist-profile-head{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;width:100%}
-.artist-profile-identity{display:flex;align-items:flex-end;gap:18px;min-width:0}
-.artist-profile-avatar{width:128px;height:128px;border:2px solid rgba(255,255,255,.75);border-radius:14px;object-fit:cover;background:#16233A;flex:none;box-shadow:0 12px 30px rgba(0,0,0,.36)}
-.artist-profile-identity h2{overflow-wrap:anywhere;font-size:clamp(28px,5vw,48px);line-height:1.05}
-.artist-profile-label{display:block;margin-bottom:8px;color:#f1d5ff;font-size:12px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase}
-.artist-profile-channel{display:inline-block;margin-top:8px;color:#e5b3ff;font-size:13px}
-.artist-profile-close{flex:none;color:#fff;border-color:rgba(255,255,255,.65)}
-.artist-profile-content{padding:0 26px 26px}
-.artist-profile-actions{display:flex;align-items:center;gap:10px;margin:0 0 18px}
-.artist-profile-play{padding:11px 22px;background:#bc40ff;color:#100719;border:0;border-radius:24px;font-weight:bold;cursor:pointer}
+.artist-profile-panel{width:min(100%,460px);height:min(92vh,900px);overflow:auto;background:#09090d;border:1px solid #29232e;border-radius:20px;color:#fff;scrollbar-width:thin}
+.artist-profile-hero{position:relative;display:flex;align-items:flex-end;min-height:350px;padding:22px 20px 20px;overflow:hidden;background:#171020}
+.artist-profile-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:.9}
+.artist-profile-hero:after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,rgba(12,5,19,.08) 0%,rgba(12,5,19,.08) 38%,rgba(9,9,13,.42) 68%,#09090d 100%)}
+.artist-profile-head{position:absolute;top:14px;right:14px;z-index:2}
+.artist-profile-close{width:34px;height:34px;padding:0;flex:none;color:#fff;border-color:rgba(255,255,255,.65);background:rgba(0,0,0,.35)}
+.artist-profile-identity{position:relative;z-index:1;min-width:0}
+.artist-profile-identity h2{overflow-wrap:anywhere;font-size:32px;line-height:1.05;letter-spacing:.2px}
+.artist-profile-label{display:block;margin-bottom:7px;color:#e7b5ff;font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase}
+.artist-profile-label:before{content:"✓";display:inline-grid;place-items:center;width:14px;height:14px;margin-right:6px;border-radius:50%;background:#c849ff;color:#16091e;font-size:10px;letter-spacing:0}
+.artist-profile-meta{margin-top:6px;color:#ddd2e3;font-size:11px}
+.artist-profile-channel{display:inline-block;margin-top:7px;color:#e5b3ff;font-size:12px}
+.artist-profile-proof{display:flex;align-items:center;gap:8px;margin-top:10px;color:#eee;font-size:11px}
+.artist-profile-proof img{width:22px;height:22px;border:1px solid rgba(255,255,255,.8);border-radius:50%;object-fit:cover}
+.artist-profile-proof strong{font-size:11px}
+.artist-profile-content{padding:0 18px 24px}
+.artist-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 16px}
+.artist-profile-play,.artist-profile-follow{min-height:38px;padding:9px 16px;border:1px solid #b847ec;border-radius:22px;font-size:12px;font-weight:bold;cursor:pointer}
+.artist-profile-play{background:#c342ff;color:#180b20}
 .artist-profile-play:hover{background:#d27aff}
-.artist-profile-status{margin:14px 0;color:#d9b6ea;font-size:13px}
-.artist-profile-bio{margin:16px 0;color:#d4d9e0;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.artist-profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
-.artist-profile-stat{padding:12px;background:#171922;border:1px solid rgba(255,255,255,.07);border-radius:10px}
-.artist-profile-stat strong,.artist-profile-stat span{display:block}
-.artist-profile-stat span{margin-top:5px;color:#b3b3b3;font-size:12px}
-.artist-profile-section{margin-top:22px}
-.artist-profile-section h3{margin-bottom:10px}
-.artist-profile-popular{display:grid;gap:7px}
-.artist-profile-track{display:flex;align-items:center;gap:11px;min-width:0;padding:7px;background:#171922;border-radius:10px}
-.artist-profile-track img{width:48px;height:48px;flex:none;object-fit:cover;border-radius:7px}
+.artist-profile-follow{background:transparent;color:#fff}
+.artist-profile-follow[aria-pressed="true"]{background:#26202b;border-color:#514756}
+.artist-profile-status{margin:10px 0;color:#cbbbd2;font-size:11px}
+.artist-profile-listener-count{margin:14px 0 19px;font-size:11px}
+.artist-profile-listener-count strong{font-size:12px}
+.artist-profile-bio{margin:9px 0;color:#c9c5cc;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.artist-profile-extra-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:#aaa4ae;font-size:10px}
+.artist-profile-section{margin-top:19px}
+.artist-profile-section h3{margin-bottom:9px;font-size:15px}
+.artist-profile-popular{display:grid;gap:5px}
+.artist-profile-track{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 0;background:transparent;border-bottom:1px solid rgba(255,255,255,.07)}
+.artist-profile-track img{width:42px;height:42px;flex:none;object-fit:cover;border-radius:6px}
 .artist-profile-track-copy{min-width:0;flex:1}
 .artist-profile-track-copy strong,.artist-profile-track-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.artist-profile-track-copy strong{font-size:13px}
-.artist-profile-track-copy span{margin-top:4px;color:#a8a8ad;font-size:11px}
-.artist-profile-track button{flex:none;padding:7px 12px;background:transparent;color:#e5b3ff;border:1px solid rgba(188,64,255,.55);border-radius:18px;cursor:pointer}
+.artist-profile-track-copy strong{font-size:11px}
+.artist-profile-track-copy span{margin-top:3px;color:#a8a8ad;font-size:10px}
+.artist-profile-track button{flex:none;padding:5px 10px;background:transparent;color:#e5b3ff;border:1px solid rgba(188,64,255,.55);border-radius:16px;font-size:10px;cursor:pointer}
 .artist-social-links{display:flex;gap:8px;flex-wrap:wrap}
-.artist-social-links a{padding:8px 12px;border:1px solid #51405d;border-radius:18px;color:#e5b3ff;text-decoration:none}
+.artist-social-links a{padding:6px 10px;border:1px solid #51405d;border-radius:18px;color:#e5b3ff;text-decoration:none;font-size:11px}
 .artist-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
 .artist-media-item{overflow:hidden;background:#171922;border-radius:10px}
 .artist-media-item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#071322}
@@ -231,17 +237,18 @@ body.light .player-queue-copy span,body.light .player-queue-empty{color:#666}
 body.light .lyrics-box{background:#fff;color:#111}
 body.light .lyrics-box pre{color:#222}
 body.light .lyrics-modal{background:rgba(0,0,0,0.5)}
-body.light .artist-profile-panel{background:#fff;color:#111}
+body.light .artist-profile-panel{background:#09090d;color:#fff}
 body.light .artist-profile-hero{background-color:#0A0D14}
 body.light .artist-profile-content{color:#111}
-body.light .artist-profile-stat,body.light .artist-profile-track{background:#f2f2f2;border-color:#e4e4e4}
-body.light .artist-profile-track-copy span{color:#666}
+body.light .artist-profile-track{background:transparent;border-color:rgba(255,255,255,.07)}
+body.light .artist-profile-track-copy span{color:#a8a8ad}
 body.light .artist-profile-close{color:#fff}
-body.light .artist-profile-bio{color:#333}
+body.light .artist-profile-bio{color:#c9c5cc}
 body.light .artist-profile-stat,body.light .artist-media-item{background:#f2f2f2}
 body.light .artist-profile-stat span,body.light .artist-media-empty{color:#666}
-body.light .artist-social-links a{border-color:#ddd;color:#8f27c5}
-body.light .artist-media-item a{color:#111}
+body.light .artist-social-links a{border-color:#51405d;color:#e5b3ff}
+body.light .artist-media-item{background:#171922}
+body.light .artist-media-item a{color:#fff}
 body.light .comment-box, body.light .lyrics-search-box{background:#fff !important;color:#111}
 body.light .comment-box input, body.light .lyrics-search-box input{background:#f2f2f2 !important;color:#111 !important}
 body.light .comment-box p{color:#333}
@@ -291,15 +298,12 @@ body.light .comment-box p{color:#333}
   .player.expanded .player-extra .player-controls{gap:6px}
   .player-queue-panel{padding:10px}
   .player-queue-box{max-height:80vh;padding:14px}
-  .artist-profile-modal{align-items:flex-end;padding:0}
-  .artist-profile-panel{width:100%;max-height:94vh;border-radius:20px 20px 0 0}
-  .artist-profile-hero{min-height:250px;padding:18px}
-  .artist-profile-avatar{width:88px;height:100px;border-radius:11px}
-  .artist-profile-identity{gap:12px}
+  .artist-profile-modal{align-items:stretch;padding:0;background:#09090d}
+  .artist-profile-panel{width:100%;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0}
+  .artist-profile-hero{min-height:min(48vh,360px);padding:18px 18px 17px}
   .artist-profile-identity h2{font-size:30px}
   .artist-profile-content{padding:0 16px 24px}
-  .artist-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .artist-profile-section{margin-top:20px}
+  .artist-profile-section{margin-top:18px}
   .artist-media-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
 .auth-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#071322,#000)}
@@ -355,36 +359,39 @@ body.light .playlist-modal-box{background:#fff;color:#111}
     <section class="artist-profile-hero">
       <img id="artistProfileBackdrop" class="artist-profile-backdrop" alt="" aria-hidden="true">
       <div class="artist-profile-head">
-        <div class="artist-profile-identity">
-          <img id="artistProfileImage" class="artist-profile-avatar" alt="">
-          <div>
-            <span class="artist-profile-label">Artist profile</span>
-            <h2 id="artistProfileName">Artist</h2>
-            <a id="artistProfileChannel" class="artist-profile-channel" target="_blank" rel="noopener noreferrer" hidden>Open YouTube channel</a>
-          </div>
-        </div>
         <button class="btn2 artist-profile-close" type="button" onclick="closeArtistProfile()" aria-label="Close artist profile">✕</button>
+      </div>
+      <div class="artist-profile-identity">
+        <span class="artist-profile-label">Verified artist</span>
+        <h2 id="artistProfileName">Artist</h2>
+        <p id="artistProfileMeta" class="artist-profile-meta"></p>
+        <div class="artist-profile-proof">
+          <img id="artistProfileImage" alt="">
+          <strong id="artistProfileMonthlyListeners">—</strong>
+          <span>monthly listeners</span>
+        </div>
       </div>
     </section>
     <div class="artist-profile-content">
       <div class="artist-profile-actions">
         <button class="artist-profile-play" type="button" onclick="playArtistProfileTrack()">▶ Play</button>
+        <button id="artistProfileFollow" class="artist-profile-follow" type="button" aria-pressed="false" onclick="toggleArtistFollow()">Follow</button>
       </div>
       <p id="artistProfileStatus" class="artist-profile-status" role="status" aria-live="polite"></p>
-      <div class="artist-profile-stats">
-        <div class="artist-profile-stat"><strong id="artistProfileMonthlyListeners">—</strong><span>Monthly listeners</span></div>
-        <div class="artist-profile-stat"><strong id="artistProfileSubscribers">—</strong><span>YouTube subscribers</span></div>
-        <div class="artist-profile-stat"><strong id="artistProfileViews">—</strong><span>Channel views</span></div>
-        <div class="artist-profile-stat"><strong id="artistProfileVideoCount">—</strong><span>Uploaded videos</span></div>
-      </div>
-      <section class="artist-profile-section">
-        <h3>Popular</h3>
-        <div id="artistProfilePopularTracks" class="artist-profile-popular"></div>
-      </section>
       <section class="artist-profile-section">
         <h3>About</h3>
         <p id="artistProfileBio" class="artist-profile-bio"></p>
+        <a id="artistProfileChannel" class="artist-profile-channel" target="_blank" rel="noopener noreferrer" hidden>Open YouTube channel</a>
         <div id="artistProfileSocials" class="artist-social-links"></div>
+        <div class="artist-profile-extra-stats">
+          <span><strong id="artistProfileSubscribers">—</strong> subscribers</span>
+          <span><strong id="artistProfileViews">—</strong> channel views</span>
+          <span><strong id="artistProfileVideoCount">—</strong> uploads</span>
+        </div>
+      </section>
+      <section class="artist-profile-section">
+        <h3>Popular</h3>
+        <div id="artistProfilePopularTracks" class="artist-profile-popular"></div>
       </section>
       <section class="artist-profile-section">
         <h3>Albums</h3>
@@ -1022,7 +1029,7 @@ function quickSearch(q){
   document.getElementById('searchType').value='all';
   youtubeSearch(q);
 }
-let artistProfileRequestId=0,artistProfileReturnFocus=null,activeArtistProfileTrackIndex=null;
+let artistProfileRequestId=0,artistProfileReturnFocus=null,activeArtistProfileTrackIndex=null,activeArtistProfileFollowKey='';
 function formatArtistStat(value){
   if(value===undefined||value===null||value==='')return '—';
   const count=Number(value);
@@ -1068,12 +1075,13 @@ async function recordArtistListen(track=tracks[i]){
       try{
         const count=await loadArtistMonthlyListeners(channelId);
         if(currentUser?.id===userId&&activeArtistProfileChannelId===channelId){
-          document.getElementById('artistProfileMonthlyListeners').innerText=count.toLocaleString();
+          document.getElementById('artistProfileMonthlyListeners').innerText=formatArtistStat(count);
         }
       }catch(error){
         if(currentUser?.id===userId&&activeArtistProfileChannelId===channelId){
           document.getElementById('artistProfileMonthlyListeners').innerText='Unavailable';
           document.getElementById('artistProfileStatus').innerText='Could not refresh monthly listeners: '+error.message;
+          document.getElementById('artistProfileStatus').hidden=false;
         }
       }
     }
@@ -1114,12 +1122,10 @@ function renderArtistSocials(description){
   container.replaceChildren();
   const links=getArtistSocialLinks(description);
   if(!links.length){
-    const empty=document.createElement('span');
-    empty.className='artist-media-empty';
-    empty.innerText='No supported social links found in this channel description.';
-    container.appendChild(empty);
+    container.hidden=true;
     return;
   }
+  container.hidden=false;
   links.forEach(item=>{
     const link=document.createElement('a');
     link.href=item.href;
@@ -1169,6 +1175,20 @@ function renderArtistPopularTracks(artist,fallbackIndex){
     container.appendChild(row);
   });
 }
+function setArtistFollowButton(){
+  const button=document.getElementById('artistProfileFollow');
+  const isFollowing=activeArtistProfileFollowKey&&localStorage.getItem(activeArtistProfileFollowKey)==='true';
+  button.setAttribute('aria-pressed',String(Boolean(isFollowing)));
+  button.innerText=isFollowing?'Following':'Follow';
+}
+function toggleArtistFollow(){
+  if(!activeArtistProfileFollowKey)return;
+  const button=document.getElementById('artistProfileFollow');
+  const isFollowing=button.getAttribute('aria-pressed')==='true';
+  if(isFollowing)localStorage.removeItem(activeArtistProfileFollowKey);
+  else localStorage.setItem(activeArtistProfileFollowKey,'true');
+  setArtistFollowButton();
+}
 function renderArtistMedia(containerId,items,emptyMessage){
   const container=document.getElementById(containerId);
   container.replaceChildren();
@@ -1201,6 +1221,7 @@ function closeArtistProfile(){
   artistProfileRequestId++;
   activeArtistProfileChannelId=null;
   activeArtistProfileTrackIndex=null;
+  activeArtistProfileFollowKey='';
   document.getElementById('artistProfileModal').hidden=true;
   if(artistProfileReturnFocus&&artistProfileReturnFocus.isConnected)artistProfileReturnFocus.focus();
 }
@@ -1216,18 +1237,23 @@ async function openArtistProfile(trackIndex){
   const requestId=++artistProfileRequestId;
   const modal=document.getElementById('artistProfileModal');
   activeArtistProfileTrackIndex=trackIndex;
+  activeArtistProfileFollowKey='muziki_followed_artist_'+encodeURIComponent((track.artist||'Unknown artist').trim().toLowerCase());
   activeArtistProfileChannelId=null;
   let monthlyListenerWarning='';
   artistProfileReturnFocus=document.activeElement;
   modal.hidden=false;
   modal.focus();
   document.getElementById('artistProfileName').innerText=track.artist||'Unknown artist';
+  document.getElementById('artistProfileMeta').innerText=track.genre||'Artist on MUZIKI';
   document.getElementById('artistProfileImage').src=track.thumb||thumb(track);
   document.getElementById('artistProfileBackdrop').src=track.thumb||thumb(track);
   document.getElementById('artistProfileImage').alt=(track.artist||'Artist')+' profile photo';
+  document.getElementById('artistProfileFollow').setAttribute('aria-pressed','false');
+  setArtistFollowButton();
   renderArtistPopularTracks(track.artist,trackIndex);
   document.getElementById('artistProfileChannel').hidden=true;
   document.getElementById('artistProfileStatus').innerText='Loading artist profile and recent YouTube uploads...';
+  document.getElementById('artistProfileStatus').hidden=true;
   document.getElementById('artistProfileBio').innerText='';
   document.getElementById('artistProfileSubscribers').innerText='—';
   document.getElementById('artistProfileMonthlyListeners').innerText='—';
@@ -1240,13 +1266,13 @@ async function openArtistProfile(trackIndex){
   try{
     let channelId=track.channelId;
     if(!channelId){
-      const channelSearch=await fetchYouTubeData('search',{part:'snippet',type:'channel',maxResults:'1',q:track.artist});
+      const videoData=await fetchYouTubeData('videos',{part:'snippet',id:track.yt});
       if(requestId!==artistProfileRequestId)return;
-      channelId=channelSearch.items?.[0]?.id?.channelId;
-      if(!channelId)throw new Error('No YouTube channel found for '+track.artist+'.');
+      channelId=videoData.items?.[0]?.snippet?.channelId;
+      if(!channelId)throw new Error('Could not resolve a YouTube channel for this song.');
       track.channelId=channelId;
     }
-    const channelData=await fetchYouTubeData('channels',{part:'snippet,statistics,contentDetails',id:channelId});
+    const channelData=await fetchYouTubeData('channels',{part:'snippet,statistics,contentDetails,brandingSettings',id:channelId});
     const channel=channelData.items?.[0];
     if(!channel)throw new Error('The YouTube channel profile could not be found.');
     if(requestId!==artistProfileRequestId)return;
@@ -1254,10 +1280,12 @@ async function openArtistProfile(trackIndex){
     const statistics=channel.statistics||{};
     const thumbnails=snippet.thumbnails||{};
     document.getElementById('artistProfileName').innerText=snippet.title||track.artist||'Unknown artist';
+    document.getElementById('artistProfileMeta').innerText=track.genre||'Artist on MUZIKI';
     document.getElementById('artistProfileImage').src=thumbnails.high?.url||thumbnails.medium?.url||track.thumb||thumb(track);
-    document.getElementById('artistProfileBackdrop').src=thumbnails.high?.url||thumbnails.medium?.url||track.thumb||thumb(track);
+    document.getElementById('artistProfileBackdrop').src=channel.brandingSettings?.image?.bannerExternalUrl||track.thumb||thumb(track);
     document.getElementById('artistProfileImage').alt=(snippet.title||track.artist||'Artist')+' profile photo';
     renderArtistPopularTracks(snippet.title||track.artist,trackIndex);
+    setArtistFollowButton();
     document.getElementById('artistProfileBio').innerText=snippet.description||'No biography is available in this YouTube channel profile.';
     document.getElementById('artistProfileSubscribers').innerText=statistics.hiddenSubscriberCount?'Hidden':formatArtistStat(statistics.subscriberCount);
     document.getElementById('artistProfileViews').innerText=formatArtistStat(statistics.viewCount);
@@ -1271,7 +1299,7 @@ async function openArtistProfile(trackIndex){
     try{
       const monthlyListeners=await loadArtistMonthlyListeners(channelId);
       if(requestId!==artistProfileRequestId)return;
-      document.getElementById('artistProfileMonthlyListeners').innerText=monthlyListeners.toLocaleString();
+      document.getElementById('artistProfileMonthlyListeners').innerText=formatArtistStat(monthlyListeners);
     }catch(error){
       if(requestId!==artistProfileRequestId)return;
       document.getElementById('artistProfileMonthlyListeners').innerText='Unavailable';
@@ -1280,6 +1308,7 @@ async function openArtistProfile(trackIndex){
     const uploadsId=channel.contentDetails?.relatedPlaylists?.uploads;
     if(!uploadsId){
       document.getElementById('artistProfileStatus').innerText='Channel profile loaded. YouTube did not provide an uploads playlist.'+monthlyListenerWarning;
+      document.getElementById('artistProfileStatus').hidden=true;
       renderArtistMedia('artistProfileSongs',[],'No recent songs are available.');
       renderArtistMedia('artistProfileVideos',[],'No recent music videos are available.');
       return;
@@ -1289,6 +1318,7 @@ async function openArtistProfile(trackIndex){
     const uploadItems=(uploads.items||[]).filter(item=>item.contentDetails?.videoId);
     if(!uploadItems.length){
       document.getElementById('artistProfileStatus').innerText='Channel profile loaded. No public uploads were found.'+monthlyListenerWarning;
+      document.getElementById('artistProfileStatus').hidden=true;
       renderArtistMedia('artistProfileSongs',[],'No public song uploads found.');
       renderArtistMedia('artistProfileVideos',[],'No public music videos found.');
       return;
@@ -1318,9 +1348,11 @@ async function openArtistProfile(trackIndex){
     renderArtistMedia('artistProfileSongs',songs,'No recent song uploads found in the latest 50 channel uploads.');
     renderArtistMedia('artistProfileVideos',videos,'No recent music videos identified in the latest 50 channel uploads.');
     document.getElementById('artistProfileStatus').innerText='Profile and latest '+uploadItems.length+' channel uploads loaded from YouTube.'+monthlyListenerWarning;
+    document.getElementById('artistProfileStatus').hidden=true;
   }catch(error){
     if(requestId!==artistProfileRequestId)return;
     document.getElementById('artistProfileStatus').innerText='Could not load the complete artist profile: '+error.message+monthlyListenerWarning;
+    document.getElementById('artistProfileStatus').hidden=false;
   }
 }
 function showAll(){setAppView('listen');document.getElementById('pageTitle').innerText='🏠 My Songs';document.getElementById('searchStatus').innerText='';render(tracks)}
