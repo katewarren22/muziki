@@ -46,21 +46,13 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .app-shell.view-library .main>:not(.library-section){display:none!important}
 .app-shell.view-library .library-section{min-height:calc(100vh - 40px);margin:0}
 .search-discovery h2{margin-bottom:12px;font-size:17px}
-.search-frequent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
-.search-frequent-item{min-width:0;padding:0;background:transparent;color:#fff;border:0;text-align:center;cursor:pointer}
-.search-frequent-avatar{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 7px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#35405d,#151b28);color:#fff;font-size:22px;font-weight:bold}
-.search-frequent-avatar img{width:100%;height:100%;object-fit:cover}
-.search-frequent-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
 .search-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .search-category-card{position:relative;display:flex;align-items:flex-end;min-height:96px;padding:12px;overflow:hidden;border:0;border-radius:10px;color:#fff;text-align:left;font-size:14px;font-weight:bold;cursor:pointer;isolation:isolate}
-.search-category-card:before{content:attr(data-icon);position:absolute;top:3px;right:10px;z-index:-1;color:rgba(255,255,255,.18);font-size:64px;font-weight:bold;line-height:1}
+.search-category-art{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;opacity:.78;transition:transform .25s ease}
+.search-category-card:after{position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(180deg,rgba(8,5,12,.06),rgba(8,5,12,.74))}
+.search-category-card:before{content:attr(data-icon);position:absolute;top:3px;right:10px;z-index:0;color:rgba(255,255,255,.32);font-size:64px;font-weight:bold;line-height:1}
+.search-category-card>span{position:relative;z-index:1;text-shadow:0 1px 5px rgba(0,0,0,.7)}
 .search-category-card:hover{filter:brightness(1.1)}
-.category-new{background:linear-gradient(135deg,#7426ef,#a51fe3)}
-.category-pop{background:linear-gradient(135deg,#e42bd1,#f044c4)}
-.category-hiphop{background:linear-gradient(135deg,#383838,#555)}
-.category-holiday{background:linear-gradient(135deg,#008f72,#0db58b)}
-.category-afrobeats{background:linear-gradient(135deg,#00a88a,#14dca6)}
-.category-gospel{background:linear-gradient(135deg,#ad161c,#e3323b)}
 .app-shell.view-search .main,.app-shell.view-results .main{background:#09080d}
 .app-shell.view-search .search-view-header h1{font-size:28px;letter-spacing:-.5px}
 .app-shell.view-search .search-account-orbit{border-color:rgba(255,255,255,.55);background:radial-gradient(circle at 35% 30%,#e0b5ff,#7c2d9e 48%,#17101c 50%)}
@@ -74,12 +66,14 @@ body{background:#000;color:#fff;display:flex;height:100vh;overflow:hidden;transi
 .search-frequent-item{color:#fff}
 .search-frequent-avatar{background:linear-gradient(145deg,#8b36b5,#25152c)}
 .search-category-card{min-height:100px;border:1px solid rgba(255,255,255,.06);border-radius:13px;background:#19141e;box-shadow:0 8px 18px rgba(0,0,0,.18)}
-.category-new{background:linear-gradient(135deg,#311940,#a632d4)}
-.category-pop{background:linear-gradient(135deg,#341331,#b52e8a)}
-.category-hiphop{background:linear-gradient(135deg,#18171d,#493650)}
-.category-holiday{background:linear-gradient(135deg,#24162d,#694090)}
-.category-afrobeats{background:linear-gradient(135deg,#32153d,#9138a8)}
+.category-ugandan{background:linear-gradient(135deg,#311940,#a632d4)}
+.category-amapiano{background:linear-gradient(135deg,#341331,#b52e8a)}
+.category-afrobeat{background:linear-gradient(135deg,#32153d,#9138a8)}
 .category-gospel{background:linear-gradient(135deg,#291626,#853568)}
+.category-hiphop{background:linear-gradient(135deg,#18171d,#493650)}
+.category-dancehall{background:linear-gradient(135deg,#24162d,#694090)}
+.category-oldies{background:linear-gradient(135deg,#21142b,#56336b)}
+.category-new{background:linear-gradient(135deg,#3b1746,#a632d4)}
 .app-shell.view-results .main{display:flex;flex-direction:column;align-items:center;padding:24px 24px 130px}
 .app-shell.view-results .top,.app-shell.view-results #pageTitle,.app-shell.view-results #searchStatus,.app-shell.view-results #songs{width:min(100%,760px)}
 .app-shell.view-results .top{display:flex;align-items:center;margin-bottom:12px}
@@ -261,8 +255,6 @@ body.light .search-suggestions{background:#fff;border-color:#ddd;box-shadow:0 10
 body.light .search-suggestions button{color:#111}
 body.light .search-suggestions button:hover,body.light .search-suggestions button[aria-selected="true"]{background:#f2f2f2}
 body.light .search-suggestions small{color:#666}
-body.light .search-frequent-item{color:#111}
-body.light .search-frequent-avatar{color:#fff}
 body.light .search-field .search-submit{color:#111}
 body.light .btn2{color:#111;border-color:#FF0000}
 body.light .card{background:#fff;color:#111;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
@@ -326,9 +318,6 @@ body.light .comment-box p{color:#333}
   .app-shell.view-search .top{gap:12px}
   .app-shell.view-search .search-filter-bar{margin-top:-2px}
   .app-shell.view-search .search-discovery h2{margin-bottom:10px;font-size:15px}
-  .app-shell.view-search .search-frequent{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:22px}
-  .app-shell.view-search .search-frequent-avatar{width:clamp(54px,17vw,72px);height:clamp(54px,17vw,72px)}
-  .app-shell.view-search .search-frequent-item strong{font-size:10px}
   .app-shell.view-search .search-category-grid{gap:8px}
   .app-shell.view-search .search-category-card{min-height:92px;padding:10px;font-size:12px}
 }
@@ -522,17 +511,8 @@ body.light .playlist-modal-box{background:#fff;color:#111}
       </div>
     </div>
     <section class="search-discovery" id="searchDiscovery">
-      <h2>Frequently Searched</h2>
-      <div id="frequentSearches" class="search-frequent"></div>
-      <h2>Categories</h2>
-      <div class="search-category-grid">
-        <button class="search-category-card category-new" data-icon="✦" type="button" onclick="searchCategory('New Releases','all')">New Releases</button>
-        <button class="search-category-card category-pop" data-icon="♪" type="button" onclick="searchCategory('Pop','genre')">Pop</button>
-        <button class="search-category-card category-hiphop" data-icon="♫" type="button" onclick="searchCategory('Hip-Hop','genre')">Hip-Hop</button>
-        <button class="search-category-card category-holiday" data-icon="❄" type="button" onclick="searchCategory('Holidays','all')">Holidays</button>
-        <button class="search-category-card category-afrobeats" data-icon="♫" type="button" onclick="searchCategory('Afrobeats','genre')">Afrobeats</button>
-        <button class="search-category-card category-gospel" data-icon="✧" type="button" onclick="searchCategory('Gospel','genre')">Gospel</button>
-      </div>
+      <h2>Browse</h2>
+      <div id="searchCategories" class="search-category-grid"></div>
     </section>
 
     <div class="library-section" style="background:#16233A;padding:14px;border-radius:12px;margin-bottom:14px">
@@ -760,40 +740,42 @@ updatePlayerLikeButton();
 
 const searchTypeLabels={all:'All music',song:'Songs',artist:'Artists',album:'Albums',genre:'Genres'};
 const searchTypeTitleLabels={all:'Music',song:'Song',artist:'Artist',album:'Album',genre:'Genre'};
-const fallbackFrequentSearchTerms=['Eddy Kenzo','Azawi','Fik Fameica','Sheebah'];
-function renderFrequentSearches(){
-  const container=document.getElementById('frequentSearches');
+const browseCategories=[
+  {label:'Ugandan Music',query:'Ugandan music',type:'all',key:'ugandan',icon:'🇺🇬',match:/uganda/i},
+  {label:'Amapiano',query:'Amapiano',type:'genre',key:'amapiano',icon:'♫',match:/amapiano/i},
+  {label:'Afrobeat',query:'Afrobeat',type:'genre',key:'afrobeat',icon:'♪',match:/afro.?beat/i},
+  {label:'Gospel',query:'Gospel',type:'genre',key:'gospel',icon:'✧',match:/gospel/i},
+  {label:'Hip-Hop',query:'Hip-Hop',type:'genre',key:'hiphop',icon:'♬',match:/hip.?hop/i},
+  {label:'Dancehall',query:'Dancehall',type:'genre',key:'dancehall',icon:'♫',match:/dancehall/i},
+  {label:'Oldies',query:'Oldies',type:'genre',key:'oldies',icon:'♪',match:/oldies|classic/i},
+  {label:'New Releases',query:'New releases',type:'all',key:'new',icon:'✦',match:null}
+];
+function renderSearchCategories(){
+  const container=document.getElementById('searchCategories');
   if(!container)return;
   container.replaceChildren();
-  const seenArtists=new Set();
-  const trendingArtists=tracks.filter(track=>track.genre==='Uganda MP3'&&track.artist).filter(track=>{
-    const key=track.artist.toLowerCase();
-    if(seenArtists.has(key))return false;
-    seenArtists.add(key);
-    return true;
-  }).slice(0,4).map(track=>({name:track.artist,track}));
-  const frequentItems=trendingArtists.length?trendingArtists:fallbackFrequentSearchTerms.map(term=>({
-    name:term,
-    track:tracks.find(track=>track.artist&&track.artist.toLowerCase().includes(term.toLowerCase()))
-  }));
-  frequentItems.forEach(({name,track})=>{
-    const item=document.createElement('button');
-    item.type='button';
-    item.className='search-frequent-item';
-    item.setAttribute('aria-label','Search artists for '+name);
-    const avatar=document.createElement('span');
-    avatar.className='search-frequent-avatar';
-    if(track){
+  browseCategories.forEach((category,index)=>{
+    const categoryTrack=category.match
+      ?tracks.find(track=>category.match.test((track.genre||'')+' '+(track.title||'')))
+      :null;
+    const artworkTrack=categoryTrack||tracks[index%Math.max(1,tracks.length)];
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='search-category-card category-'+category.key;
+    button.dataset.icon=category.icon;
+    button.addEventListener('click',()=>searchCategory(category.query,category.type));
+    if(artworkTrack){
       const artwork=document.createElement('img');
-      artwork.src=thumb(track);
+      artwork.className='search-category-art';
+      artwork.src=thumb(artworkTrack);
       artwork.alt='';
-      avatar.appendChild(artwork);
-    }else avatar.innerText=name.slice(0,1).toUpperCase();
-    const label=document.createElement('strong');
-    label.innerText=name;
-    item.append(avatar,label);
-    item.addEventListener('click',()=>youtubeSearch(name,'artist'));
-    container.appendChild(item);
+      artwork.loading='lazy';
+      button.appendChild(artwork);
+    }
+    const label=document.createElement('span');
+    label.innerText=category.label;
+    button.appendChild(label);
+    container.appendChild(button);
   });
 }
 function setAppView(view){
@@ -811,7 +793,7 @@ function setAppView(view){
   if(view==='search'){
     document.getElementById('searchType').value='all';
     syncSearchFilters();
-    renderFrequentSearches();
+    renderSearchCategories();
   }
 }
 function syncSearchFilters(){
@@ -1038,7 +1020,7 @@ async function loadTrendingUganda(mode='music'){
       if(existing){if(!existing.channelId)existing.channelId=r.channelId}
       else tracks.push(r);
     });
-    renderFrequentSearches();
+    renderSearchCategories();
     document.getElementById('searchStatus').innerText='✅ Loaded '+results.length+' MP3 Songs • Mixed! • '+new Date().toLocaleTimeString();
     render(results);
     showToast('🇺🇬 Shuffled! '+results.length+' songs mixed!');
